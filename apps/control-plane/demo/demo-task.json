@@ -1,0 +1,13 @@
+{
+  "taskId": "demo-browser-brain",
+  "title": "Demo Catalog Read",
+  "goal": "Open the local catalog page, observe it, read the inventory table, read the form, search for Ready to ship, and summarize findings.",
+  "startPath": "apps/control-plane/demo/demo-catalog.html",
+  "allowedDomains": ["file"],
+  "expectedOutcome": "A final summary based on structured perception, table extraction, form extraction, and keyword search.",
+  "searchKeywords": ["Ready to ship"],
+  "input": {
+    "expectedText": "Ready to ship"
+  }
+}
+

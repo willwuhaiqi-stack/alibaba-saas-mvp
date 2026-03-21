@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@browser-brain/shared": ["packages/shared/src/index.ts"],
+      "@browser-brain/shared/*": ["packages/shared/src/*"],
+      "@browser-brain/browser-worker": ["packages/browser-worker/src/index.ts"],
+      "@browser-brain/browser-worker/*": ["packages/browser-worker/src/*"],
+      "@browser-brain/model-gateway": ["packages/model-gateway/src/index.ts"],
+      "@browser-brain/model-gateway/*": ["packages/model-gateway/src/*"],
+      "@browser-brain/observability": ["packages/observability/src/index.ts"],
+      "@browser-brain/observability/*": ["packages/observability/src/*"],
+      "@browser-brain/brain": ["packages/brain/src/index.ts"],
+      "@browser-brain/brain/*": ["packages/brain/src/*"]
+    }
+  }
+}
+

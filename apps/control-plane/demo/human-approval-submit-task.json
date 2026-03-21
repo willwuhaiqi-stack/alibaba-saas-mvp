@@ -1,0 +1,25 @@
+{
+  "taskId": "human-approval-selenium-submit",
+  "title": "Selenium Public Form Submit With Approval",
+  "goal": "Open the public Selenium form, submit it, verify the confirmation page, and summarize the result.",
+  "startUrl": "https://www.selenium.dev/selenium/web/web-form.html",
+  "allowedDomains": ["www.selenium.dev", "selenium.dev"],
+  "expectedOutcome": "The run should pause for human approval before submission, then resume and confirm the submitted page.",
+  "preferredSkills": ["open_page", "observe_page", "read_form", "submit_and_wait", "verify_status", "summarize_findings"],
+  "browserSession": {
+    "profileId": "selenium-submit",
+    "persistProfile": true,
+    "reuseCookies": true,
+    "loginCheck": {
+      "urlIncludes": ["web-form.html"]
+    }
+  },
+  "input": {
+    "action": {
+      "type": "submit",
+      "targetText": "Submit"
+    },
+    "expectedText": "Received!",
+    "expectedUrlIncludes": "submitted-form.html"
+  }
+}

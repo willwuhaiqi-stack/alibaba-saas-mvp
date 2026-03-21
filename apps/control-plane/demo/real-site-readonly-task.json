@@ -1,0 +1,23 @@
+{
+  "taskId": "real-site-selenium-form",
+  "title": "Selenium Public Web Form Read",
+  "goal": "Open the public Selenium demo form page, observe it, read the form, verify that the expected demo text is present, and summarize findings.",
+  "startUrl": "https://www.selenium.dev/selenium/web/web-form.html",
+  "allowedDomains": ["www.selenium.dev", "selenium.dev"],
+  "expectedOutcome": "A final summary based on live page observation, form extraction, readonly verification, and structured reporting.",
+  "preferredSkills": ["open_page", "observe_page", "read_form", "verify_status", "summarize_findings"],
+  "searchKeywords": ["Text input", "Submit"],
+  "browserSession": {
+    "profileId": "selenium-public",
+    "persistProfile": true,
+    "reuseCookies": true,
+    "loginCheck": {
+      "urlIncludes": ["web-form.html"],
+      "textIncludes": ["Text input"]
+    }
+  },
+  "input": {
+    "expectedText": "Text input",
+    "expectedUrlIncludes": "web-form.html"
+  }
+}

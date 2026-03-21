@@ -1,0 +1,15 @@
+model_list:
+  - model_name: planner-model
+    litellm_params:
+      model: gpt-4.1-mini
+  - model_name: verifier-model
+    litellm_params:
+      model: gpt-4.1-mini
+  - model_name: browser-assist-model
+    litellm_params:
+      model: gpt-4.1-mini
+
+router_settings:
+  num_retries: 1
+  timeout: 20
+

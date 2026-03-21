@@ -1,0 +1,20 @@
+{
+  "name": "@browser-brain/control-plane",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "demo": "tsx src/index.ts",
+    "panel": "tsx src/panel/server.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@browser-brain/brain": "0.1.0",
+    "@browser-brain/browser-worker": "0.1.0",
+    "@browser-brain/model-gateway": "0.1.0",
+    "@browser-brain/observability": "0.1.0",
+    "@browser-brain/shared": "0.1.0",
+    "dotenv": "^16.5.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "browser-brain-v1",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "control-plane": "npm run dev --workspace @browser-brain/control-plane",
+    "brain:demo": "npm run demo --workspace @browser-brain/control-plane",
+    "panel": "npm run panel --workspace @browser-brain/control-plane",
+    "test": "npm run test --workspace @browser-brain/control-plane"
+  },
+  "devDependencies": {
+    "@langchain/langgraph": "^0.2.74",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1"
+  }
+}

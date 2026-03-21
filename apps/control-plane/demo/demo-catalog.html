@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo Catalog</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f2efe8;
+        --panel: #fffdf8;
+        --ink: #1f2933;
+        --accent: #b85c38;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #fff7ec, var(--bg));
+        color: var(--ink);
+      }
+
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 20px 80px;
+      }
+
+      .hero,
+      .panel {
+        background: var(--panel);
+        border-radius: 20px;
+        box-shadow: 0 18px 45px rgba(40, 26, 14, 0.08);
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+
+      h1,
+      h2 {
+        margin-top: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid #e8ded0;
+        padding: 12px;
+        text-align: left;
+      }
+
+      label,
+      button {
+        display: block;
+        margin-top: 12px;
+      }
+
+      button {
+        background: var(--accent);
+        color: white;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <p>Warehouse dashboard</p>
+        <h1>Spring readiness snapshot</h1>
+        <p>Ready to ship items are highlighted in the current catalog below.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Inventory Table</h2>
+        <table aria-label="inventory-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Product</th>
+              <th>Status</th>
+              <th>Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A-100</td>
+              <td>Canvas Tote</td>
+              <td>Ready to ship</td>
+              <td>120</td>
+            </tr>
+            <tr>
+              <td>B-230</td>
+              <td>Desk Lamp</td>
+              <td>Pre-order</td>
+              <td>42</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Supplier Contact Form</h2>
+        <form aria-label="supplier-contact">
+          <label for="buyerName">Buyer name</label>
+          <input id="buyerName" name="buyerName" placeholder="Buyer name" value="Alice" />
+          <label for="buyerEmail">Buyer email</label>
+          <input id="buyerEmail" name="buyerEmail" placeholder="Buyer email" value="alice@example.com" />
+          <label for="buyerNotes">Notes</label>
+          <textarea id="buyerNotes" name="buyerNotes">Ask about MOQ and lead time.</textarea>
+          <button type="button">Review details</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
+

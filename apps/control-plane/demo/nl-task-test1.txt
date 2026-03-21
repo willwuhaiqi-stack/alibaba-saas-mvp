@@ -1,0 +1,1 @@
+Open the public Selenium demo form page, observe it, read the form, verify that the page contains the text "Text input", and summarize the findings. Only use readonly skills on the Selenium public site.
