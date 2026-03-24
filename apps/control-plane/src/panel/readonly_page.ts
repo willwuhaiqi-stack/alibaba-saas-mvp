@@ -103,7 +103,8 @@ export function renderReadonlyPanelPage() {
       .card.tall { min-height: 360px; }
 
       .section-stack {
-        display: grid;
+        display: flex;
+        flex-direction: column;
         gap: 18px;
       }
 
@@ -268,6 +269,13 @@ export function renderReadonlyPanelPage() {
         border-color: #d9b986;
       }
 
+      #delivery-overview { order: 1; }
+      #capability-section { order: 2; }
+      #run-workspace { order: 3; }
+      #reports-section { order: 4; }
+      #task-workbench { order: 5; }
+      #technical-evidence { order: 6; }
+
       .report-label,
       .status-chip {
         display: inline-flex;
@@ -355,6 +363,10 @@ export function renderReadonlyPanelPage() {
         margin-bottom: 6px;
       }
 
+      .semantic-callout p {
+        margin: 0;
+      }
+
       .support-note {
         margin-top: 10px;
         padding: 10px 12px;
@@ -418,6 +430,15 @@ export function renderReadonlyPanelPage() {
       .result-keyline .pill,
       .result-keyline .status-chip {
         background: #fff;
+      }
+
+      .result-supporting {
+        display: grid;
+        gap: 8px;
+      }
+
+      .result-supporting .muted-copy {
+        margin: 0;
       }
 
       .badge {
@@ -612,9 +633,11 @@ export function renderReadonlyPanelPage() {
 
       <nav class="anchor-nav">
         <a href="#delivery-overview">交付总览</a>
-        <a href="#capability-section">能力对象</a>
-        <a href="#run-workspace">运行验收</a>
-        <a href="#technical-evidence">技术证据 / 报告</a>
+        <a href="#capability-section">当前已支持能力</a>
+        <a href="#run-workspace">快速查看结果</a>
+        <a href="#reports-section">交付报告</a>
+        <a href="#task-workbench">任务工作台</a>
+        <a href="#technical-evidence">详细记录</a>
       </nav>
 
       <section class="section-stack">
@@ -694,7 +717,7 @@ export function renderReadonlyPanelPage() {
         <article class="card full" id="task-workbench">
           <div class="card-header">
             <div>
-              <h2>Task Workbench / 任务工作台</h2>
+              <h2>Task Workbench / 任务工作台（工程使用）</h2>
               <p>Task Draft、Plan Preview 和 Approve & Run 保留不动，但默认收起，避免占住首屏。</p>
             </div>
             <div class="workspace-actions">
@@ -744,10 +767,10 @@ export function renderReadonlyPanelPage() {
           </div>
         </article>
 
-        <article class="card full">
+        <article class="card full" id="reports-section">
           <div class="card-header">
             <div>
-              <h2>Latest Reports / 最新交付报告</h2>
+              <h2>Delivery Reports / 交付报告</h2>
               <p>先看交付概览卡，再决定是否打开全文。最新报告内容入口保留，但默认不再占主屏。</p>
             </div>
           </div>
@@ -796,20 +819,20 @@ export function renderReadonlyPanelPage() {
         <article class="card full" id="capability-section">
           <div class="card-header">
             <div>
-              <h2>Capability Objects / 平台能力对象</h2>
+              <h2>Supported Capabilities / 当前已支持能力</h2>
               <p>先按是否支持 invocation 分组，再按需展开技术细节。能力对象数据来源仍然是现有 capability summary 主链。</p>
             </div>
           </div>
           <div id="backoffice-capability-summary" class="message">正在加载平台能力对象分组视图...</div>
           <div class="capability-groups">
             <div class="summary-card">
-              <h3>已支持 Invocation</h3>
+              <h3>可直接演示的能力</h3>
               <div id="backoffice-capability-supported-list" class="capability-list">
                 <div class="empty-state">尚未加载已支持 invocation 的 capability。</div>
               </div>
             </div>
             <div class="summary-card">
-              <h3>已注册但未支持 Invocation / Guarded</h3>
+              <h3>已注册但暂不支持直接演示</h3>
               <div id="backoffice-capability-guarded-list" class="capability-list">
                 <div class="empty-state">尚未加载 guarded capability。</div>
               </div>
@@ -824,21 +847,21 @@ export function renderReadonlyPanelPage() {
         <article class="card full" id="run-workspace">
           <div class="card-header">
             <div>
-              <h2>Invocation Run Workspace / 运行验收工作台</h2>
+              <h2>Quick Acceptance / 快速查看结果</h2>
               <p>左侧先选推荐 demo run 或手动查询，右侧按 Summary / Step Detail / Evidence / Final Report 的顺序完成验收。</p>
             </div>
           </div>
           <div class="split-workspace">
             <div class="workspace-sidebar">
               <article class="workspace-panel">
-                <h3>推荐 Demo Runs</h3>
+                <h3>推荐演示入口</h3>
                 <div id="workspace-recommended-runs" class="recommendation-list">
                   <div class="empty-state">尚未加载推荐 demo runs。</div>
                 </div>
               </article>
 
               <article class="workspace-panel">
-                <h3>Run Query / 运行查询</h3>
+                <h3>手动查询运行记录</h3>
                 <form id="run-form">
                   <input id="run-id-input" name="runId" placeholder="real-site-selenium-form-1774083867548" />
                   <button id="run-submit" type="submit">加载 Run / Load Run</button>
@@ -847,13 +870,13 @@ export function renderReadonlyPanelPage() {
               </article>
 
               <article class="workspace-panel">
-                <h3>Recent Runs / 最近运行</h3>
+                <h3>最近运行记录</h3>
                 <div id="runs-message" class="message">正在加载最近的 runs...</div>
                 <div id="runs-list" class="runs"></div>
               </article>
 
               <article class="workspace-panel">
-                <h3>Steps Timeline / 步骤时间线</h3>
+                <h3>处理过程时间线</h3>
                 <div id="steps-message" class="message">请选择最近的 run 或手动加载 runId 以查看步骤列表。</div>
                 <div id="steps-list" class="steps">
                   <div class="empty-state">尚未加载步骤数据。</div>
@@ -863,7 +886,7 @@ export function renderReadonlyPanelPage() {
 
             <div class="workspace-main">
               <article class="workspace-panel">
-                <h3>Summary / 运行摘要</h3>
+                <h3>结果总览</h3>
                 <div id="run-highlight" class="run-highlight">
                   <div class="empty-state">尚未加载运行摘要亮点。</div>
                 </div>
@@ -880,7 +903,7 @@ export function renderReadonlyPanelPage() {
               </article>
 
               <article class="workspace-panel">
-                <h3>Step Detail / 步骤详情</h3>
+                <h3>关键步骤说明</h3>
                 <div id="step-detail-message" class="message">请选择一个步骤以查看最小详情。</div>
                 <div id="step-detail" class="step-detail">
                   <div class="empty-state">尚未选择步骤。</div>
@@ -888,13 +911,13 @@ export function renderReadonlyPanelPage() {
               </article>
 
               <article class="workspace-panel">
-                <h3>Final Report / 最终报告</h3>
+                <h3>最终报告摘要</h3>
                 <div id="final-report-message" class="message">加载一个 run 后即可查看最终报告。</div>
                 <pre id="final-report">尚未加载最终报告 / No final report loaded yet.</pre>
               </article>
 
               <details class="workspace-panel">
-                <summary>Technical Evidence / 技术证据</summary>
+                <summary>查看技术证据</summary>
                 <div style="margin-top:12px;">
                   <h4>证据路径 / evidencePaths</h4>
                   <pre id="run-evidence">-</pre>
@@ -910,7 +933,7 @@ export function renderReadonlyPanelPage() {
         <article class="card full" id="technical-evidence">
           <div class="card-header">
             <div>
-              <h2>Technical Evidence / 技术证据与后台报告</h2>
+              <h2>Details & Technical Trace / 详细记录与技术追溯</h2>
               <p>技术细节保留，但默认后置。主视图先看交付结论，再按需展开 P1、变化摘要、运营大脑和写样板证据。</p>
             </div>
           </div>
@@ -1149,18 +1172,21 @@ export function renderReadonlyPanelPage() {
         {
           capabilityId: "alibaba.data_insights.dashboard_readonly_monitor",
           title: "Alibaba 数据参谋只读监控",
+          purpose: "查看数据参谋看板是否处于稳定的只读监控状态",
           demoCommand: "npm.cmd run brain:capability-invocation:demo",
           runPattern: /^brain-capability-invocation-demo-/,
         },
         {
           capabilityId: "alibaba.trade_management.list_state_monitor",
           title: "Alibaba 交易管理列表状态监控",
+          purpose: "检查交易管理列表是否可达、当前是否有数据",
           demoCommand: "npm.cmd run brain:capability-invocation:trade-demo",
           runPattern: /^brain-capability-invocation-trade-demo-/,
         },
         {
           capabilityId: "alibaba.inquiry_communication.list_state_monitor",
           title: "Alibaba 商机沟通列表状态监控",
+          purpose: "检查商机沟通列表是否可达、当前是否有数据",
           demoCommand: "npm.cmd run brain:capability-invocation:inquiry-demo",
           runPattern: /^brain-capability-invocation-inquiry-demo-/,
         },
@@ -1338,6 +1364,10 @@ export function renderReadonlyPanelPage() {
         return item.nextStageReason || "尚未形成明确业务结论。";
       }
 
+      function getDeliveryDefinition(capabilityId) {
+        return deliveryBaselineConfig.find((item) => item.capabilityId === capabilityId) || null;
+      }
+
       function buildRecommendedRuns(runs, parsedDelivery) {
         return deliveryBaselineConfig.map((definition) => {
           const matchedRun = runs.find((item) => definition.runPattern.test(item.runId || ""));
@@ -1345,6 +1375,7 @@ export function renderReadonlyPanelPage() {
           const resultFields = parseStructuredSummary(supportedCapability && supportedCapability.resultSummary);
           return {
             title: definition.title,
+            purpose: definition.purpose,
             capabilityId: definition.capabilityId,
             demoCommand: definition.demoCommand,
             runId: (supportedCapability && (supportedCapability.latestRunId || supportedCapability.panelQueryRunId || supportedCapability.finalReportQueryRunId)) || (matchedRun ? matchedRun.runId : ""),
@@ -1378,28 +1409,27 @@ export function renderReadonlyPanelPage() {
           container.className = "capability-card";
           container.innerHTML =
             "<strong>" + escapeHtml(item.title) + "</strong>" +
-            "<div class='muted-copy' style='margin-top:6px;'>capabilityId: " + escapeHtml(item.capabilityId) + "</div>" +
-            "<div class='muted-copy'>demoCommand: " + escapeHtml(item.demoCommand) + "</div>" +
-            "<div class='muted-copy'>runId: " + escapeHtml(item.runId || "尚未生成") + "</div>" +
-            "<div class='muted-copy'>status: " + escapeHtml(item.status) + "</div>" +
-            "<div style='margin-top:8px;'>" + escapeHtml(item.summary || "-") + "</div>";
+            "<div class='muted-copy' style='margin-top:6px;'>" + escapeHtml(item.purpose || item.capabilityId) + "</div>" +
+            "<div class='muted-copy'>runId: " + escapeHtml(item.runId || "尚未生成") + "</div>";
           if (item.runId) {
+            const actions = document.createElement("div");
+            actions.className = "demo-actions";
             const button = document.createElement("button");
             button.type = "button";
             button.className = "secondary";
-            button.style.marginTop = "10px";
-            button.textContent = "打开此 Run";
+            button.textContent = "查看这次结果";
             button.addEventListener("click", async () => {
               runInput.value = item.runId;
               await loadRun(item.runId);
             });
-            container.appendChild(button);
+            actions.appendChild(button);
+            container.appendChild(actions);
           }
           const statusLine = document.createElement("div");
           statusLine.className = "capability-state";
           statusLine.innerHTML =
-            "<span class='" + escapeHtml(getStatusChipClass(item.status)) + "'>status: " + escapeHtml(item.status) + "</span>" +
-            "<span class='pill'>verifier: " + escapeHtml(item.verifierDecision || "-") + "</span>";
+            "<span class='" + escapeHtml(getStatusChipClass(item.status)) + "'>当前结果: " + escapeHtml(item.status) + "</span>" +
+            "<span class='pill'>判定: " + escapeHtml(item.verifierDecision || "-") + "</span>";
           container.appendChild(statusLine);
           if (item.surfaceState) {
             const signalLine = document.createElement("div");
@@ -1424,7 +1454,7 @@ export function renderReadonlyPanelPage() {
           semanticBlock.style.marginTop = "10px";
           semanticBlock.style.marginBottom = "0";
           semanticBlock.innerHTML =
-            "<strong>businessMeaning</strong>" +
+            "<strong>这次结果</strong>" +
             "<div>" + escapeHtml(item.businessMeaning || item.summary || "-") + "</div>";
           container.appendChild(semanticBlock);
           target.appendChild(container);
@@ -1485,17 +1515,15 @@ export function renderReadonlyPanelPage() {
               "<strong>" + escapeHtml(item.title) + "</strong>" +
               "<div class='capability-state'>" +
                 "<span class='status-chip readonly'>readonly only</span>" +
-                "<span class='pill'>verifier: " + escapeHtml((parsedCapability && parsedCapability.verifierDecision) || "finalize") + "</span>" +
+                "<span class='pill'>可直接演示</span>" +
               "</div>" +
-              "<div class='muted-copy' style='margin-top:6px;'>capabilityId: " + escapeHtml(item.capabilityId) + "</div>" +
-              "<div class='muted-copy'>demoCommand: " + escapeHtml(item.demoCommand) + "</div>" +
-              "<div style='margin-top:8px;'>" + escapeHtml((parsedCapability && parsedCapability.resultSummary) || "当前已纳入 readonly invocation 可交付范围。") + "</div>";
+              "<div class='muted-copy' style='margin-top:6px;'>" + escapeHtml(item.purpose || item.capabilityId) + "</div>";
             const scopeCallout = document.createElement("div");
             scopeCallout.className = "semantic-callout";
             scopeCallout.style.marginTop = "10px";
             scopeCallout.style.marginBottom = "0";
             scopeCallout.innerHTML =
-              "<strong>当前可演示范围</strong>" +
+              "<strong>最近结论</strong>" +
               "<div>" + escapeHtml(summaryFields.businessMeaning || (parsedCapability && parsedCapability.resultSummary) || "当前已纳入 readonly invocation 可交付范围。") + "</div>";
             card.appendChild(scopeCallout);
             deliveryOverviewSupportedList.appendChild(card);
@@ -1557,20 +1585,20 @@ export function renderReadonlyPanelPage() {
             card.className = "capability-card";
             const stateEvidence = item.stateEvidence || {};
             const businessMeaning = deriveCapabilityBusinessMeaning(item);
+            const definition = getDeliveryDefinition(item.capabilityId || "");
             const topState = document.createElement("div");
             topState.className = "capability-state";
             topState.innerHTML =
               "<span class='" + (invocationSupported ? "status-chip success" : "status-chip guarded") + "'>" + (invocationSupported ? "invocation supported" : "guarded / not supported") + "</span>" +
               "<span class='" + escapeHtml(getStatusChipClass(item.executionEligibility || item.currentState || "-")) + "'>" + escapeHtml(item.executionEligibility || item.currentState || "-") + "</span>";
             card.innerHTML = [
-              "<strong>" + escapeHtml(item.capabilityId || "-") + "</strong>",
-              "<div class='muted-copy' style='margin-top:6px;'>capabilityType: " + escapeHtml(item.capabilityType || "-") + "</div>",
-              "<div class='muted-copy'>currentState: " + escapeHtml(item.currentState || "-") + " / monitoringState: " + escapeHtml(item.monitoringState || "-") + "</div>",
-              "<div class='muted-copy'>executionEligibility: " + escapeHtml(item.executionEligibility || "-") + "</div>",
-              item.blockerType ? "<div class='muted-copy'>blockerType: " + escapeHtml(item.blockerType) + "</div>" : "",
-              "<div class='muted-copy'>invocation: " + (invocationSupported ? "supported" : "not supported / guarded") + "</div>",
+              "<strong>" + escapeHtml((definition && definition.title) || item.capabilityId || "-") + "</strong>",
+              "<div class='muted-copy' style='margin-top:6px;'>" + escapeHtml((definition && definition.purpose) || item.capabilityType || "-") + "</div>",
+              "<div class='muted-copy'>当前状态: " + escapeHtml(item.currentState || "-") + " / " + escapeHtml(item.monitoringState || "-") + "</div>",
+              "<div class='muted-copy'>执行边界: " + escapeHtml(item.executionEligibility || "-") + "</div>",
+              item.blockerType ? "<div class='muted-copy'>限制原因: " + escapeHtml(item.blockerType) + "</div>" : "",
               "<div class='semantic-callout' style='margin-top:10px; margin-bottom:0;'>" +
-                "<strong>latest businessMeaning</strong>" +
+                "<strong>最新结论</strong>" +
                 "<div>" + escapeHtml(businessMeaning) + "</div>" +
               "</div>",
               "<div class='support-note'>surfaceState=" + escapeHtml(stateEvidence.surfaceState || "-") +
@@ -1633,15 +1661,25 @@ export function renderReadonlyPanelPage() {
         const heroBlock = document.createElement("div");
         heroBlock.className = "result-hero";
         heroBlock.innerHTML =
-          "<strong>Invocation Main Conclusion</strong>" +
+          "<strong>当前结果结论</strong>" +
+          (businessMeaning ? "<div class='semantic-callout' style='margin-bottom:0;'><strong>结论</strong><div>" + escapeHtml(businessMeaning) + "</div></div>" : "") +
           "<div class='result-keyline'>" +
-            "<span class='" + escapeHtml(statusClass) + "'>status=" + escapeHtml(runData.status || "-") + "</span>" +
-            (verifierDecision ? "<span class='status-chip readonly'>verifierDecision=" + escapeHtml(verifierDecision) + "</span>" : "") +
-            (capabilityId ? "<span class='pill'>capabilityId=" + escapeHtml(capabilityId) + "</span>" : "") +
-            (operation ? "<span class='pill'>operation=" + escapeHtml(operation) + "</span>" : "") +
-          "</div>" +
-          (businessMeaning ? "<div class='semantic-callout' style='margin-bottom:0;'><strong>businessMeaning</strong><div>" + escapeHtml(businessMeaning) + "</div></div>" : "");
+            "<span class='" + escapeHtml(statusClass) + "'>结果=" + escapeHtml(runData.status || "-") + "</span>" +
+            (verifierDecision ? "<span class='status-chip readonly'>判定=" + escapeHtml(verifierDecision) + "</span>" : "") +
+          "</div>";
         runHighlight.appendChild(heroBlock);
+        const supportingBlock = document.createElement("div");
+        supportingBlock.className = "result-supporting";
+        supportingBlock.innerHTML = [
+          capabilityId ? "<p class='muted-copy'>capabilityId=" + escapeHtml(capabilityId) + "</p>" : "",
+          operation ? "<p class='muted-copy'>operation=" + escapeHtml(operation) + "</p>" : "",
+          fields.surfaceState ? "<p class='muted-copy'>surfaceState=" + escapeHtml(fields.surfaceState) + "</p>" : "",
+          fields.reachabilityState ? "<p class='muted-copy'>reachabilityState=" + escapeHtml(fields.reachabilityState) + "</p>" : "",
+          Object.prototype.hasOwnProperty.call(fields, "recordCount") ? "<p class='muted-copy'>recordCount=" + escapeHtml(fields.recordCount) + "</p>" : "",
+        ].join("");
+        if (supportingBlock.innerHTML) {
+          runHighlight.appendChild(supportingBlock);
+        }
         runHighlight.appendChild(summaryCard);
       }
 

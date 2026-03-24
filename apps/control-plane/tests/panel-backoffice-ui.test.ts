@@ -373,8 +373,9 @@ describe("panel backoffice ui", () => {
     expect(document.elements.get("delivery-overview-excluded-scope")!.textContent).toContain("product_management 写执行");
     expect(document.elements.get("workspace-recommended-runs")!.children).toHaveLength(3);
     expect(document.elements.get("workspace-recommended-runs")!.innerHTML).toContain("brain-capability-invocation-trade-demo-1774359854399");
-    expect(document.elements.get("workspace-recommended-runs")!.innerHTML).toContain("verifier: finalize");
-    expect(document.elements.get("workspace-recommended-runs")!.innerHTML).toContain("businessMeaning");
+    expect(document.elements.get("workspace-recommended-runs")!.innerHTML).toContain("查看这次结果");
+    expect(document.elements.get("workspace-recommended-runs")!.innerHTML).toContain("判定: finalize");
+    expect(document.elements.get("workspace-recommended-runs")!.innerHTML).toContain("这次结果");
 
     expect(document.elements.get("task-workbench-body")!.classList.contains("hidden")).toBe(true);
     await document.elements.get("task-workbench-toggle")!.dispatch("click");
