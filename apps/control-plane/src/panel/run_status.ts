@@ -39,8 +39,28 @@ interface TraceEvent {
       run_id?: string;
       provider?: string;
       model_name?: string;
+      modelName?: string;
+      promptTokens?: number;
+      completionTokens?: number;
+      totalTokens?: number;
+      prompt_tokens?: number;
+      completion_tokens?: number;
+      total_tokens?: number;
+      input_tokens?: number;
+      output_tokens?: number;
+      usage?: Record<string, unknown>;
     };
   };
+}
+
+interface RunLlmUsageSummary {
+  available: boolean;
+  promptTokens: number | null;
+  completionTokens: number | null;
+  totalTokens: number | null;
+  modelCalls: number;
+  models: string[];
+  note: string;
 }
 
 interface RunSummary {
@@ -165,6 +185,119 @@ function resolveProviderAndModel(tracePath: string, runId: string) {
   return { provider: null, model: null };
 }
 
+function readUsageNumber(metadata: Record<string, unknown> | undefined, ...keys: string[]): number | null {
+  if (!metadata || typeof metadata !== "object") {
+    return null;
+  }
+
+  for (const key of keys) {
+    const direct = (metadata as Record<string, unknown>)[key];
+    if (typeof direct === "number" && Number.isFinite(direct)) {
+      return direct;
+    }
+  }
+
+  const usage = (metadata as Record<string, unknown>).usage;
+  if (usage && typeof usage === "object" && !Array.isArray(usage)) {
+    for (const key of keys) {
+      const nested = (usage as Record<string, unknown>)[key];
+      if (typeof nested === "number" && Number.isFinite(nested)) {
+        return nested;
+      }
+    }
+  }
+
+  return null;
+}
+
+function resolveRunLlmUsage(tracePath: string, runId: string): RunLlmUsageSummary {
+  if (!existsSync(tracePath)) {
+    return {
+      available: false,
+      promptTokens: null,
+      completionTokens: null,
+      totalTokens: null,
+      modelCalls: 0,
+      models: [],
+      note: "当前 run 没有 trace 文件，无法读取 token usage。",
+    };
+  }
+
+  const lines = readFileSync(tracePath, "utf8")
+    .split(/\r?\n/)
+    .filter(Boolean);
+
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let hasPromptTokens = false;
+  let hasCompletionTokens = false;
+  let hasTotalTokens = false;
+  let modelCalls = 0;
+  const models = new Set<string>();
+
+  for (const line of lines) {
+    try {
+      const event = JSON.parse(line) as TraceEvent;
+      const metadata = event.body?.metadata;
+      const matchesRun = event.body?.traceId === runId || metadata?.run_id === runId;
+      if (!matchesRun) {
+        continue;
+      }
+
+      const modelName =
+        (typeof metadata?.model_name === "string" && metadata.model_name.trim()) ||
+        (typeof metadata?.modelName === "string" && metadata.modelName.trim()) ||
+        "";
+      if (modelName) {
+        models.add(modelName);
+      }
+
+      if (event.type === "span-create" && modelName) {
+        modelCalls += 1;
+      }
+
+      if (event.type !== "span-end") {
+        continue;
+      }
+
+      const prompt = readUsageNumber(metadata, "promptTokens", "prompt_tokens", "input_tokens", "inputTokens");
+      const completion = readUsageNumber(metadata, "completionTokens", "completion_tokens", "output_tokens", "outputTokens");
+      const total = readUsageNumber(metadata, "totalTokens", "total_tokens");
+
+      if (prompt != null) {
+        promptTokens += prompt;
+        hasPromptTokens = true;
+      }
+      if (completion != null) {
+        completionTokens += completion;
+        hasCompletionTokens = true;
+      }
+      if (total != null) {
+        totalTokens += total;
+        hasTotalTokens = true;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  const hasAnyUsage = hasPromptTokens || hasCompletionTokens || hasTotalTokens;
+  return {
+    available: hasAnyUsage,
+    promptTokens: hasPromptTokens ? promptTokens : null,
+    completionTokens: hasCompletionTokens ? completionTokens : null,
+    totalTokens: hasTotalTokens ? totalTokens : null,
+    modelCalls,
+    models: Array.from(models),
+    note: hasAnyUsage
+      ? "已从真实 trace 聚合 LLM token usage。"
+      : modelCalls > 0 || models.size > 0
+        ? "当前 run 有模型调用记录，但 trace 里还没有 token usage 采集。"
+        : "当前 run 没有识别到 LLM 调用记录。",
+  };
+}
+
 export function getRunStatus(config: BrainConfig, runId: string) {
   const paths = resolveReportPaths(config, runId);
   if (!existsSync(paths.jsonPath)) {
@@ -196,6 +329,7 @@ export function getRunStatus(config: BrainConfig, runId: string) {
       trace: existsSync(paths.tracePath) ? paths.tracePath : null,
       artifacts: artifactPaths,
     },
+    llmUsage: resolveRunLlmUsage(paths.tracePath, runId),
   };
 }
 

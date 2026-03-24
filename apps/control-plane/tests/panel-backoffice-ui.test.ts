@@ -110,7 +110,7 @@ function createFakeDocument() {
     "backoffice-actions-message", "backoffice-action-result",
     "backoffice-state-guide", "backoffice-action-audit", "backoffice-action-inventory",
     "backoffice-action-p1-upgrade", "backoffice-action-platform",
-    "workspace-recommended-runs", "run-highlight",
+    "workspace-recommended-runs", "run-highlight", "llm-usage-message", "run-llm-usage",
     "runs-message", "runs-list", "run-form", "run-id-input", "run-message", "run-evidence",
     "steps-message", "steps-list", "step-detail-message", "step-detail", "step-evidence-message", "step-evidence",
     "final-report-message", "final-report",
@@ -164,6 +164,8 @@ function createFakeDocument() {
   elements.get("runs-message")!.textContent = "Loading recent runs...";
   elements.get("run-message")!.textContent = "Enter an existing runId to load the real run summary.";
   elements.get("run-highlight")!.innerHTML = '<div class="empty-state">尚未加载运行摘要亮点。</div>';
+  elements.get("llm-usage-message")!.textContent = "加载一个 run 后即可查看 token 采集结果。";
+  elements.get("run-llm-usage")!.innerHTML = '<div class="empty-state">尚未加载 token usage。</div>';
   elements.get("steps-message")!.textContent = "Select a recent run or load a runId to view steps.";
   elements.get("step-detail-message")!.textContent = "Select a step to view minimal detail.";
   elements.get("step-evidence-message")!.textContent = "Select a step to view minimal evidence.";
@@ -438,6 +440,15 @@ describe("panel backoffice ui", () => {
             trace: null,
             artifacts: [],
           },
+          llmUsage: {
+            available: true,
+            promptTokens: 128,
+            completionTokens: 42,
+            totalTokens: 170,
+            modelCalls: 1,
+            models: ["gpt-5.4"],
+            note: "已从真实 trace 聚合 LLM token usage。",
+          },
         });
       }
 
@@ -563,6 +574,11 @@ verificationReason: Capability alibaba.trade_management.list_state_monitor confi
     expect(document.elements.get("run-highlight")!.innerHTML).toContain("recordCount=0");
     expect(document.elements.get("run-highlight")!.innerHTML).toContain("businessMeaning=页面可达但当前无数据，不是技术失败");
     expect(document.elements.get("run-highlight")!.innerHTML).toContain("verifierDecision=finalize");
+    expect(document.elements.get("run-llm-usage")!.innerHTML).toContain("totalTokens=170");
+    expect(document.elements.get("run-llm-usage")!.innerHTML).toContain("promptTokens=128");
+    expect(document.elements.get("run-llm-usage")!.innerHTML).toContain("completionTokens=42");
+    expect(document.elements.get("run-llm-usage")!.innerHTML).toContain("models=gpt-5.4");
+    expect(document.elements.get("llm-usage-message")!.textContent).toContain("已加载当前 run 的 token usage 摘要");
   });
 
   it("shows inquiry-communication empty semantics directly in the run detail panel without requiring raw JSON inspection", async () => {
@@ -610,6 +626,15 @@ verificationReason: Capability alibaba.trade_management.list_state_monitor confi
             reportMarkdown: `D:\\3.21agent\\reports\\${runId}.md`,
             trace: null,
             artifacts: [],
+          },
+          llmUsage: {
+            available: false,
+            promptTokens: null,
+            completionTokens: null,
+            totalTokens: null,
+            modelCalls: 1,
+            models: ["gpt-5.4"],
+            note: "当前 run 有模型调用记录，但 trace 里还没有 token usage 采集。",
           },
         });
       }
@@ -735,6 +760,8 @@ verificationReason: Capability alibaba.inquiry_communication.list_state_monitor 
     expect(document.elements.get("run-highlight")!.innerHTML).toContain("operation=monitor_list_state");
     expect(document.elements.get("run-highlight")!.innerHTML).toContain("businessMeaning=页面可达但当前无数据，不是技术失败");
     expect(document.elements.get("run-highlight")!.innerHTML).toContain("verifierDecision=finalize");
+    expect(document.elements.get("run-llm-usage")!.innerHTML).toContain("trace 里还没有 token usage 采集");
+    expect(document.elements.get("llm-usage-message")!.textContent).toContain("当前 run 暂未采集 token usage");
   });
 
   it("renders operations brain together with latest reports, run history, and change summary, then refreshes after a backoffice action", async () => {

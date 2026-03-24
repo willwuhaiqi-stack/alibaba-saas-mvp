@@ -4,6 +4,7 @@ import { loadAppConfig } from "../config/load";
 import { buildPlanPreview } from "./plan_preview";
 import { getBackofficePanelSummary, getBackofficeActionCommand, runBackofficeAction, type BackofficeActionName } from "./backoffice_hub";
 import { buildProviderStatus } from "./provider_status";
+import { renderOperationsConsolePage } from "./operations_console_page";
 import { renderReadonlyPanelPage } from "./readonly_page";
 import { startPanelRun } from "./run_start";
 import { getRunFinalReport, getRunStatus, getRunStepDetail, getRunStepEvidence, getRunSteps, listRecentRuns } from "./run_status";
@@ -58,6 +59,11 @@ async function main() {
 
     if (method === "GET" && url.pathname === "/") {
       sendHtml(response, 200, renderReadonlyPanelPage());
+      return;
+    }
+
+    if (method === "GET" && url.pathname === "/ops") {
+      sendHtml(response, 200, renderOperationsConsolePage());
       return;
     }
 
