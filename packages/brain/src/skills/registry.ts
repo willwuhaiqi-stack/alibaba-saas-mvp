@@ -12,7 +12,9 @@ import { searchKeywordSkill } from "./browser/search_keyword";
 import { submitAndWaitSkill } from "./browser/submit_and_wait";
 import { summarizeFindingsSkill } from "./browser/summarize_findings";
 import { verifyStatusSkill } from "./browser/verify_status";
+import { invokeCapabilitySkill } from "./capability/invoke_capability";
 import type { SkillDefinition } from "./base";
+import type { CapabilityInvoker } from "../capabilities/base";
 
 export class SkillRegistry {
   private readonly skills = new Map<SkillName, SkillDefinition>();
@@ -29,6 +31,7 @@ export class SkillRegistry {
       submitAndWaitSkill,
       verifyStatusSkill,
       summarizeFindingsSkill,
+      invokeCapabilitySkill,
     ].forEach((skill) => {
       this.skills.set(skill.skillName, skill);
     });
@@ -51,6 +54,7 @@ export class SkillRegistry {
       worker: BrowserWorker;
       gateway: LiteLLMRouter;
       tracer: Tracer;
+      capabilityInvoker: CapabilityInvoker;
     },
   ): Promise<ActionResult> {
     const skill = this.get(skillName);

@@ -1,8 +1,36 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
+
+function readEnvLocalModelConfig() {
+  const currentFile = fileURLToPath(import.meta.url);
+  const workspaceRoot = path.resolve(path.dirname(currentFile), "../../..");
+  const envLocalPath = path.resolve(workspaceRoot, ".env.local");
+  const envLocal = readFileSync(envLocalPath, "utf8");
+  const entries = new Map(
+    envLocal
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith("#"))
+      .map((line) => {
+        const separatorIndex = line.indexOf("=");
+        return separatorIndex === -1
+          ? [line, ""]
+          : [line.slice(0, separatorIndex), line.slice(separatorIndex + 1)];
+      }),
+  );
+
+  return {
+    providerName: entries.get("MINIMAX_PROVIDER_NAME") ?? "minimax",
+    baseUrl: entries.get("MINIMAX_BASE_URL") ?? "",
+    plannerModel: entries.get("MINIMAX_PLANNER_MODEL") ?? "",
+    verifierModel: entries.get("MINIMAX_VERIFIER_MODEL") ?? "",
+    browserAssistModel: entries.get("MINIMAX_BROWSER_ASSIST_MODEL") ?? "",
+  };
+}
 
 function runConfigSnapshot(envOverrides: Record<string, string>) {
   const currentFile = fileURLToPath(import.meta.url);
@@ -63,6 +91,7 @@ function runConfigSnapshot(envOverrides: Record<string, string>) {
 
 describe("provider config precedence", () => {
   it("prefers the current .env.local MiniMax provider configuration over stale environment variables", () => {
+    const expected = readEnvLocalModelConfig();
     const snapshot = runConfigSnapshot({
       BRAIN_DEFAULT_PROVIDER: "mock",
       LITELLM_ENABLED: "false",
@@ -79,28 +108,28 @@ describe("provider config precedence", () => {
     expect(snapshot.litellmEnabled).toBe(true);
     expect(snapshot.allowMockFallback).toBe(false);
 
-    expect(snapshot.minimax.providerName).toBe("minimax");
-    expect(snapshot.minimax.baseUrl).toBe("https://api.minimaxi.com/v1");
-    expect(snapshot.minimax.plannerModel).toBe("MiniMax-M2.1");
-    expect(snapshot.minimax.verifierModel).toBe("MiniMax-M2.1");
-    expect(snapshot.minimax.browserAssistModel).toBe("MiniMax-M2.1");
+    expect(snapshot.minimax.providerName).toBe(expected.providerName);
+    expect(snapshot.minimax.baseUrl).toBe(expected.baseUrl);
+    expect(snapshot.minimax.plannerModel).toBe(expected.plannerModel);
+    expect(snapshot.minimax.verifierModel).toBe(expected.verifierModel);
+    expect(snapshot.minimax.browserAssistModel).toBe(expected.browserAssistModel);
 
     expect(snapshot.planner).toEqual({
       provider: "minimax",
-      providerName: "minimax",
-      model: "MiniMax-M2.1",
+      providerName: expected.providerName,
+      model: expected.plannerModel,
       mode: "real_provider",
     });
     expect(snapshot.verifier).toEqual({
       provider: "minimax",
-      providerName: "minimax",
-      model: "MiniMax-M2.1",
+      providerName: expected.providerName,
+      model: expected.verifierModel,
       mode: "real_provider",
     });
     expect(snapshot.browserAssist).toEqual({
       provider: "minimax",
-      providerName: "minimax",
-      model: "MiniMax-M2.1",
+      providerName: expected.providerName,
+      model: expected.browserAssistModel,
       mode: "real_provider",
     });
   });

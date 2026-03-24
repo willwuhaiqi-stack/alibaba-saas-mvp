@@ -125,7 +125,13 @@ describe("panel plan preview robustness", () => {
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
       );
       expect(preview.taskSummary.taskFile).toBe(taskFile);
-      expect(preview.planSteps).toHaveLength(1);
+      expect(preview.planSteps.map((step) => step.tool)).toEqual([
+        "open_page",
+        "observe_page",
+        "read_form",
+        "verify_status",
+        "summarize_findings",
+      ]);
       expect(preview.planSteps[0]?.title).toBe("Open the page");
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
@@ -145,14 +151,19 @@ describe("panel plan preview robustness", () => {
 
       expect(preview.taskSummary.taskFile).toBeNull();
       expect(preview.taskSummary.taskId).toBe("inline-panel-preview");
-      expect(preview.planSteps).toHaveLength(1);
+      expect(preview.planSteps.map((step) => step.tool)).toEqual([
+        "open_page",
+        "observe_page",
+        "search_keyword",
+        "summarize_findings",
+      ]);
       expect(preview.planSteps[0]?.tool).toBe("open_page");
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
   });
 
-  it("fails clearly when planner returns non-JSON tool-call style text", async () => {
+  it("recovers from tool-call style planner text when invokes are valid skills", async () => {
     const workspaceRoot = getWorkspaceRoot();
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "panel-plan-preview-"));
 
@@ -163,9 +174,15 @@ describe("panel plan preview robustness", () => {
 
       mockPlannerResponse.value = `I'll start by opening the page and then proceed with observation.\n<minimax:tool_call>\n<invoke name="open_page">\n<parameter name="url">https://www.selenium.dev/selenium/web/web-form.html</parameter>\n</invoke>`;
 
-      await expect(
-        buildPlanPreview(createPanelTestConfig(workspaceRoot, tempDir), { taskFile }),
-      ).rejects.toThrow(/Unable to parse planner JSON/);
+      const preview = await buildPlanPreview(createPanelTestConfig(workspaceRoot, tempDir), { taskFile });
+
+      expect(preview.planSteps.map((step) => step.tool)).toEqual([
+        "open_page",
+        "observe_page",
+        "read_form",
+        "verify_status",
+        "summarize_findings",
+      ]);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

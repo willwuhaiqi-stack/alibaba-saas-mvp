@@ -20,6 +20,14 @@ export function createPlanNode(runtime: BrainRuntime) {
         details: {
           stepCount: steps.length,
           skills: steps.map((step) => step.skillName),
+          stepTypes: steps.map((step) => step.stepType ?? "skill"),
+          capabilitySelections: steps
+            .filter((step) => step.stepType === "capability_invocation" && step.capabilityInvocation)
+            .map((step) => ({
+              capabilityId: step.capabilityInvocation?.capabilityId,
+              operation: step.capabilityInvocation?.operation,
+              selectionReason: step.capabilityInvocation?.selectionReason,
+            })),
         },
       }),
     };

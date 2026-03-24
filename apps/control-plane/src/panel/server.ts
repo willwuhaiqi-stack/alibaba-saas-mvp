@@ -2,11 +2,20 @@ import http from "node:http";
 
 import { loadAppConfig } from "../config/load";
 import { buildPlanPreview } from "./plan_preview";
+import { getBackofficePanelSummary, getBackofficeActionCommand, runBackofficeAction, type BackofficeActionName } from "./backoffice_hub";
 import { buildProviderStatus } from "./provider_status";
 import { renderReadonlyPanelPage } from "./readonly_page";
 import { startPanelRun } from "./run_start";
 import { getRunFinalReport, getRunStatus, getRunStepDetail, getRunStepEvidence, getRunSteps, listRecentRuns } from "./run_status";
 import { buildTaskDraft } from "./task_draft";
+import {
+  executeAlibabaLowRiskWriteAction,
+  executeAlibabaLowRiskWriteConclusionState,
+  executeAlibabaLowRiskWriteDetailProbe,
+  executeAlibabaLowRiskWriteDryRun,
+  executeAlibabaLowRiskWriteTopology,
+} from "../runs/alibaba_low_risk_write_sample";
+import { executeBackofficeOperationCapabilityV1 } from "../runs/backoffice_operation_capability";
 
 function sendJson(response: http.ServerResponse, statusCode: number, payload: unknown): void {
   response.writeHead(statusCode, {
@@ -64,6 +73,225 @@ async function main() {
 
     if (method === "GET" && url.pathname === "/api/panel/provider") {
       sendJson(response, 200, buildProviderStatus(config));
+      return;
+    }
+
+    if (method === "GET" && url.pathname === "/api/panel/backoffice/summary") {
+      sendJson(response, 200, getBackofficePanelSummary(config));
+      return;
+    }
+
+    if (method === "POST" && url.pathname === "/api/panel/backoffice/write-sample/dry-run") {
+      try {
+        const body = (await readJsonBody(request)) as {
+          profileId?: string;
+          accountId?: string;
+          targetUrl?: string;
+        };
+        const result = await executeAlibabaLowRiskWriteDryRun(config, {
+          profileId: body.profileId,
+          accountId: body.accountId,
+          targetUrl: body.targetUrl,
+        });
+        sendJson(response, 200, {
+          ok: true,
+          kind: "dry_run",
+          manifestPath: result.manifestPath,
+          reportJsonPath: result.reportJsonPath,
+          reportMarkdownPath: result.reportMarkdownPath,
+          status: result.report.status,
+          confirmationCode: result.report.confirmationCode,
+          summary: getBackofficePanelSummary(config),
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        sendJson(response, 500, {
+          ok: false,
+          error: "backoffice_write_sample_dry_run_failed",
+          message,
+        });
+      }
+      return;
+    }
+
+    if (method === "POST" && url.pathname === "/api/panel/backoffice/write-sample/topology") {
+      try {
+        const body = (await readJsonBody(request)) as {
+          profileId?: string;
+          accountId?: string;
+          targetUrl?: string;
+        };
+        const result = await executeAlibabaLowRiskWriteTopology(config, {
+          profileId: body.profileId,
+          accountId: body.accountId,
+          targetUrl: body.targetUrl,
+        });
+        sendJson(response, 200, {
+          ok: true,
+          kind: "topology",
+          manifestPath: result.manifestPath,
+          reportJsonPath: result.reportJsonPath,
+          reportMarkdownPath: result.reportMarkdownPath,
+          summary: getBackofficePanelSummary(config),
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        sendJson(response, 500, {
+          ok: false,
+          error: "backoffice_write_sample_topology_failed",
+          message,
+        });
+      }
+      return;
+    }
+
+    if (method === "POST" && url.pathname === "/api/panel/backoffice/write-sample/detail-probe") {
+      try {
+        const body = (await readJsonBody(request)) as {
+          profileId?: string;
+          accountId?: string;
+          targetUrl?: string;
+        };
+        const result = await executeAlibabaLowRiskWriteDetailProbe(config, {
+          profileId: body.profileId,
+          accountId: body.accountId,
+          targetUrl: body.targetUrl,
+        });
+        sendJson(response, 200, {
+          ok: true,
+          kind: "detail_probe",
+          manifestPath: result.manifestPath,
+          reportJsonPath: result.reportJsonPath,
+          reportMarkdownPath: result.reportMarkdownPath,
+          summary: getBackofficePanelSummary(config),
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        sendJson(response, 500, {
+          ok: false,
+          error: "backoffice_write_sample_detail_probe_failed",
+          message,
+        });
+      }
+      return;
+    }
+
+    if (method === "POST" && url.pathname === "/api/panel/backoffice/write-sample/conclusion-state") {
+      try {
+        const result = await executeAlibabaLowRiskWriteConclusionState(config);
+        sendJson(response, 200, {
+          ok: true,
+          kind: "conclusion_state",
+          manifestPath: result.manifestPath,
+          reportJsonPath: result.reportJsonPath,
+          reportMarkdownPath: result.reportMarkdownPath,
+          status: result.report.latestDiff.changeLevel,
+          summary: getBackofficePanelSummary(config),
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        sendJson(response, 500, {
+          ok: false,
+          error: "backoffice_write_sample_conclusion_state_failed",
+          message,
+        });
+      }
+      return;
+    }
+
+    if (method === "POST" && url.pathname === "/api/panel/backoffice/write-sample/capability") {
+      try {
+        const result = await executeBackofficeOperationCapabilityV1(config.app.reportsDir);
+        sendJson(response, 200, {
+          ok: true,
+          kind: "operation_capability",
+          manifestPath: result.manifestPath,
+          reportJsonPath: result.reportJsonPath,
+          reportMarkdownPath: result.reportMarkdownPath,
+          status: result.report.capability.currentState,
+          summary: getBackofficePanelSummary(config),
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        sendJson(response, 500, {
+          ok: false,
+          error: "backoffice_operation_capability_failed",
+          message,
+        });
+      }
+      return;
+    }
+
+    if (method === "POST" && url.pathname === "/api/panel/backoffice/write-sample/execute") {
+      try {
+        const body = (await readJsonBody(request)) as {
+          dryRunManifestPath?: string;
+          confirmationCode?: string;
+          confirmed?: boolean;
+          profileId?: string;
+          accountId?: string;
+        };
+        if (!body.dryRunManifestPath?.trim()) {
+          sendJson(response, 400, {
+            ok: false,
+            error: "invalid_request",
+            message: "dryRunManifestPath is required",
+          });
+          return;
+        }
+
+        const result = await executeAlibabaLowRiskWriteAction(config, {
+          dryRunManifestPath: body.dryRunManifestPath.trim(),
+          confirmationCode: body.confirmationCode,
+          confirmed: body.confirmed,
+          profileId: body.profileId,
+          accountId: body.accountId,
+        });
+        sendJson(response, 200, {
+          ok: true,
+          kind: "execution",
+          manifestPath: result.manifestPath,
+          reportJsonPath: result.reportJsonPath,
+          reportMarkdownPath: result.reportMarkdownPath,
+          status: result.report.status,
+          summary: getBackofficePanelSummary(config),
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        sendJson(response, 500, {
+          ok: false,
+          error: "backoffice_write_sample_execution_failed",
+          message,
+        });
+      }
+      return;
+    }
+
+    const backofficeActionMatch = method === "POST"
+      ? url.pathname.match(/^\/api\/panel\/backoffice\/actions\/([^/]+)$/)
+      : null;
+    if (backofficeActionMatch) {
+      const actionName = decodeURIComponent(backofficeActionMatch[1] ?? "") as BackofficeActionName;
+      if (!getBackofficeActionCommand(actionName)) {
+        sendJson(response, 404, {
+          ok: false,
+          error: "not_found",
+          message: `Unsupported backoffice action: ${actionName}`,
+        });
+        return;
+      }
+
+      try {
+        const result = await runBackofficeAction(config, actionName);
+        sendJson(response, result.status === "completed" ? 200 : 500, result);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        sendJson(response, 500, {
+          ok: false,
+          error: "backoffice_action_failed",
+          message,
+        });
+      }
       return;
     }
 

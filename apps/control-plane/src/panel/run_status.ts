@@ -204,6 +204,28 @@ function summarizeStepDetails(details: Record<string, unknown> | undefined): str
     return null;
   }
 
+  const capabilityId = typeof details.capabilityId === "string" ? details.capabilityId.trim() : "";
+  const operation = typeof details.operation === "string" ? details.operation.trim() : "";
+  const invocationStatus = typeof details.invocationStatus === "string" ? details.invocationStatus.trim() : "";
+  const verifierDecision = typeof details.verifierDecision === "string" ? details.verifierDecision.trim() : "";
+  const selectedCapabilityId = typeof details.selectedCapabilityId === "string" ? details.selectedCapabilityId.trim() : "";
+
+  if (capabilityId && operation) {
+    const fragments = [
+      `capability=${capabilityId}`,
+      `operation=${operation}`,
+      `status=${invocationStatus || "planned"}`,
+    ];
+    if (verifierDecision) {
+      fragments.push(`decision=${verifierDecision}`);
+    }
+    return fragments.join("; ");
+  }
+
+  if (selectedCapabilityId) {
+    return `selected capability=${selectedCapabilityId}`;
+  }
+
   const summaryCandidates = [
     details.summary,
     details.reason,
@@ -229,6 +251,25 @@ function summarizeInput(details: Record<string, unknown> | undefined): string | 
     return null;
   }
 
+  if (
+    typeof details.capabilityId === "string" &&
+    details.capabilityId.trim().length > 0 &&
+    typeof details.operation === "string" &&
+    details.operation.trim().length > 0
+  ) {
+    const fragments = [
+      `selectionReason=${typeof details.selectionReason === "string" && details.selectionReason.trim().length > 0 ? details.selectionReason : "n/a"}`,
+    ];
+    if (typeof details.target === "string" && details.target.trim().length > 0) {
+      fragments.push(`target=${details.target}`);
+    }
+    return fragments.join("; ");
+  }
+
+  if (typeof details.selectionReason === "string" && details.selectionReason.trim().length > 0) {
+    return details.selectionReason;
+  }
+
   if (typeof details.selectedStep === "string" && details.selectedStep.trim().length > 0) {
     return details.selectedStep;
   }
@@ -244,9 +285,57 @@ function summarizeInput(details: Record<string, unknown> | undefined): string | 
   return null;
 }
 
+function summarizeCapabilityBusinessMeaning(result: Record<string, unknown>): string | null {
+  const surfaceState = typeof result.surfaceState === "string" ? result.surfaceState.trim() : "";
+  const reachabilityState =
+    typeof result.reachabilityState === "string" ? result.reachabilityState.trim() : "";
+
+  if (surfaceState === "empty" && reachabilityState === "reachable_but_empty") {
+    return "businessMeaning=页面可达但当前无数据，不是技术失败";
+  }
+
+  if (reachabilityState === "reachable_with_data") {
+    return "businessMeaning=页面可达且当前有数据，属于成功的只读业务判断";
+  }
+
+  if (typeof result.currentState === "string" && result.currentState.trim() === "verified_readonly") {
+    return "businessMeaning=只读监控已完成，当前状态稳定";
+  }
+
+  return null;
+}
+
 function summarizeOutput(details: Record<string, unknown> | undefined): string | null {
   if (!details) {
     return null;
+  }
+
+  if (
+    typeof details.capabilityId === "string" &&
+    details.capabilityId.trim().length > 0 &&
+    details.result &&
+    typeof details.result === "object" &&
+    !Array.isArray(details.result)
+  ) {
+    const result = details.result as Record<string, unknown>;
+    const fragments = [
+      typeof result.currentState === "string" ? `currentState=${result.currentState}` : null,
+      typeof result.monitoringState === "string" ? `monitoringState=${result.monitoringState}` : null,
+      typeof result.comparisonOutcome === "string" ? `comparisonOutcome=${result.comparisonOutcome}` : null,
+      typeof result.executionEligibility === "string" ? `executionEligibility=${result.executionEligibility}` : null,
+      typeof result.surfaceState === "string" ? `surfaceState=${result.surfaceState}` : null,
+      typeof result.reachabilityState === "string" ? `reachabilityState=${result.reachabilityState}` : null,
+      typeof result.recordCount === "number" ? `recordCount=${result.recordCount}` : null,
+      summarizeCapabilityBusinessMeaning(result),
+    ].filter((item): item is string => Boolean(item));
+
+    if (fragments.length > 0) {
+      return fragments.join("; ");
+    }
+  }
+
+  if (typeof details.verificationReason === "string" && details.verificationReason.trim().length > 0) {
+    return details.verificationReason;
   }
 
   if (typeof details.summary === "string" && details.summary.trim().length > 0) {
@@ -269,6 +358,26 @@ function summarizeVerifier(details: Record<string, unknown> | undefined): string
     return null;
   }
 
+  if (typeof details.bridgeDecision === "string" && details.bridgeDecision.trim().length > 0) {
+    const reason =
+      typeof details.reason === "string" && details.reason.trim().length > 0
+        ? details.reason
+        : typeof details.nextActionReason === "string" && details.nextActionReason.trim().length > 0
+          ? details.nextActionReason
+          : "";
+    return reason ? `${details.bridgeDecision}: ${reason}` : String(details.bridgeDecision);
+  }
+
+  if (typeof details.verifierDecision === "string" && details.verifierDecision.trim().length > 0) {
+    const reason =
+      typeof details.reason === "string" && details.reason.trim().length > 0
+        ? details.reason
+        : typeof details.nextActionReason === "string" && details.nextActionReason.trim().length > 0
+          ? details.nextActionReason
+          : "";
+    return reason ? `${details.verifierDecision}: ${reason}` : String(details.verifierDecision);
+  }
+
   if (typeof details.reason === "string" && details.reason.trim().length > 0) {
     return details.reason;
   }
@@ -282,7 +391,21 @@ function summarizeVerifier(details: Record<string, unknown> | undefined): string
 
 function mapRunStep(runId: string, record: ReportStepRecord, index: number): RunStepDetail {
   const details = record.details;
+  const capabilityId =
+    typeof details?.selectedCapabilityId === "string" && details.selectedCapabilityId.trim().length > 0
+      ? details.selectedCapabilityId.trim()
+      : typeof details?.capabilityId === "string" && details.capabilityId.trim().length > 0
+        ? details.capabilityId.trim()
+        : "";
+  const operation =
+    typeof details?.selectedOperation === "string" && details.selectedOperation.trim().length > 0
+      ? details.selectedOperation.trim()
+      : typeof details?.operation === "string" && details.operation.trim().length > 0
+        ? details.operation.trim()
+        : "";
   const title =
+    (capabilityId && operation ? `${capabilityId} / ${operation}` : null) ||
+    capabilityId ||
     (typeof details?.selectedStep === "string" && details.selectedStep) ||
     (typeof details?.title === "string" && details.title) ||
     record.stepId ||
@@ -369,12 +492,93 @@ function resolveStepNotes(record: ReportStepRecord): string[] {
     notes.push(summary);
   }
 
+  if (typeof details?.capabilityId === "string" && details.capabilityId.trim().length > 0) {
+    notes.push(`capabilityId=${details.capabilityId}`);
+  }
+
+  if (typeof details?.operation === "string" && details.operation.trim().length > 0) {
+    notes.push(`operation=${details.operation}`);
+  }
+
+  if (typeof details?.target === "string" && details.target.trim().length > 0) {
+    notes.push(`target=${details.target}`);
+  }
+
+  if (typeof details?.selectedCapabilityId === "string" && details.selectedCapabilityId.trim().length > 0) {
+    notes.push(`selectedCapabilityId=${details.selectedCapabilityId}`);
+  }
+
+  if (typeof details?.selectedOperation === "string" && details.selectedOperation.trim().length > 0) {
+    notes.push(`selectedOperation=${details.selectedOperation}`);
+  }
+
+  if (typeof details?.blockerType === "string" && details.blockerType.trim().length > 0) {
+    notes.push(`blockerType=${details.blockerType}`);
+  }
+
+  if (typeof details?.nextActionDecision === "string" && details.nextActionDecision.trim().length > 0) {
+    notes.push(`nextActionDecision=${details.nextActionDecision}`);
+  }
+
+  if (typeof details?.bridgeDecision === "string" && details.bridgeDecision.trim().length > 0) {
+    notes.push(`bridgeDecision=${details.bridgeDecision}`);
+  }
+
+  if (typeof details?.nextActionPathId === "string" && details.nextActionPathId.trim().length > 0) {
+    notes.push(`nextActionPathId=${details.nextActionPathId}`);
+  }
+
+  if (typeof details?.selectionReason === "string" && details.selectionReason.trim().length > 0) {
+    notes.push(`selectionReason=${details.selectionReason}`);
+  }
+
+  if (details?.result && typeof details.result === "object" && !Array.isArray(details.result)) {
+    const result = details.result as Record<string, unknown>;
+    if (typeof result.surfaceState === "string" && result.surfaceState.trim().length > 0) {
+      notes.push(`surfaceState=${result.surfaceState}`);
+    }
+    if (typeof result.reachabilityState === "string" && result.reachabilityState.trim().length > 0) {
+      notes.push(`reachabilityState=${result.reachabilityState}`);
+    }
+    if (typeof result.recordCount === "number") {
+      notes.push(`recordCount=${result.recordCount}`);
+    }
+    const businessMeaning = summarizeCapabilityBusinessMeaning(result);
+    if (businessMeaning) {
+      notes.push(businessMeaning);
+    }
+  }
+
+  if (Array.isArray(details?.evidenceSummary)) {
+    for (const item of details.evidenceSummary) {
+      if (typeof item === "string" && item.trim().length > 0) {
+        notes.push(`evidence=${item}`);
+      }
+    }
+  }
+
   if (typeof details?.browserProfileId === "string" && details.browserProfileId.trim().length > 0) {
     notes.push(`browserProfileId=${details.browserProfileId}`);
   }
 
   if (typeof details?.approvalRequired === "boolean") {
     notes.push(`approvalRequired=${details.approvalRequired}`);
+  }
+
+  if (details?.adapterDebug && typeof details.adapterDebug === "object" && !Array.isArray(details.adapterDebug)) {
+    const supportArtifact = (details.adapterDebug as Record<string, unknown>).supportArtifact;
+    if (supportArtifact && typeof supportArtifact === "object" && !Array.isArray(supportArtifact)) {
+      const support = supportArtifact as Record<string, unknown>;
+      if (typeof support.runVisibility === "string" && support.runVisibility.trim().length > 0) {
+        notes.push(`supportArtifactVisibility=${support.runVisibility}`);
+      }
+      if (typeof support.parentBrainRunId === "string" && support.parentBrainRunId.trim().length > 0) {
+        notes.push(`supportArtifactParentRunId=${support.parentBrainRunId}`);
+      }
+      if (typeof support.manifestPath === "string" && support.manifestPath.trim().length > 0) {
+        notes.push(`supportArtifactManifest=${support.manifestPath}`);
+      }
+    }
   }
 
   return Array.from(new Set(notes));

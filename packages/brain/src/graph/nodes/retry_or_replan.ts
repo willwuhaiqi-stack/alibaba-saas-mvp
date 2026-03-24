@@ -15,6 +15,28 @@ export function createRetryOrReplanNode(runtime: { config: { execution: { maxRet
       };
     }
 
+    if (state.verificationResult.errorType === "no_keyword_match") {
+      const nextStepIndex = state.currentStepIndex + 1;
+      return {
+        retryCount: 0,
+        currentStepIndex: nextStepIndex,
+        currentStep: null,
+        currentSkill: null,
+        resumeNode: nextStepIndex >= state.stepQueue.length ? "finalize" : "select_next_step",
+        stepRecords: appendStepRecord(state, {
+          stepId: state.currentStep?.stepId ?? "unknown-step",
+          nodeName: "retry_or_replan",
+          status: "completed",
+          skillName: state.currentSkill ?? undefined,
+          timestamp: nowIso(),
+          details: {
+            action: "skip_to_next_step",
+            reason: state.verificationResult.reason,
+          },
+        }),
+      };
+    }
+
     if (state.verificationResult.shouldReplan) {
       return {
         retryCount: 0,

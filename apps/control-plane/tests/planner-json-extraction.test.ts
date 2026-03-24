@@ -59,16 +59,15 @@ describe("planner JSON extraction", () => {
     const planner = createPlannerService(createPlannerResponse());
     const plan = await planner.buildPlan(createTaskSpec(), "planner-json-pure");
 
-    expect(plan).toHaveLength(1);
-    expect(plan[0]?.skillName).toBe("open_page");
+    expect(plan.map((step) => step.skillName)).toEqual(["open_page", "observe_page", "summarize_findings"]);
   });
 
   it("parses valid JSON with trailing characters", async () => {
     const planner = createPlannerService(`${createPlannerResponse()}\nTRAILING_TEXT`);
     const plan = await planner.buildPlan(createTaskSpec(), "planner-json-trailing");
 
-    expect(plan).toHaveLength(1);
     expect(plan[0]?.title).toBe("Open the page");
+    expect(plan.map((step) => step.skillName)).toContain("observe_page");
   });
 
   it("parses valid JSON wrapped by surrounding explanation text", async () => {
@@ -76,11 +75,68 @@ describe("planner JSON extraction", () => {
     const planner = createPlannerService(response);
     const plan = await planner.buildPlan(createTaskSpec(), "planner-json-wrapped");
 
-    expect(plan).toHaveLength(1);
     expect(plan[0]?.stepId).toBe("step-open-page");
+    expect(plan.map((step) => step.skillName)).toContain("summarize_findings");
   });
 
-  it("fails on invalid JSON", async () => {
+  it("parses JSON-like object literal output with bare keys and single quotes", async () => {
+    const planner = createPlannerService(`{
+      steps: [
+        {
+          stepId: 'step-open-page',
+          title: 'Open the page',
+          skillName: 'open_page',
+          intent: 'Open the page',
+          expectedOutcome: 'The page is loaded',
+          readOnly: true,
+          input: {
+            url: 'https://example.com',
+          },
+        },
+      ],
+    }`);
+    const plan = await planner.buildPlan(createTaskSpec(), "planner-jsonish-object");
+
+    expect(plan.map((step) => step.skillName)).toEqual(["open_page", "observe_page", "summarize_findings"]);
+  });
+
+  it("parses tool-call style planner output into skill steps", async () => {
+    const planner = createPlannerService(`
+<minimax:tool_call>
+<invoke name="open_page">
+  <parameter name="url">https://example.com</parameter>
+</invoke>
+`);
+    const plan = await planner.buildPlan(createTaskSpec(), "planner-json-tool-call");
+
+    expect(plan.map((step) => step.skillName)).toEqual(["open_page", "observe_page", "summarize_findings"]);
+  });
+
+  it("parses bracket tool-call planner output into skill steps", async () => {
+    const planner = createPlannerService(`
+[TOOL_CALL]
+{"name":"open_page","arguments":{"url":"https://example.com"}}
+`);
+    const plan = await planner.buildPlan(createTaskSpec(), "planner-json-bracket-tool-call");
+
+    expect(plan.map((step) => step.skillName)).toEqual(["open_page", "observe_page", "summarize_findings"]);
+  });
+
+  it("parses tool_code planner output into skill steps", async () => {
+    const planner = createPlannerService(`
+I'll help you extract the top headlines.
+<tool_code>
+open_page
+<url>"https://example.com"</url>
+</tool_code>
+[/tool_code]
+`);
+    const plan = await planner.buildPlan(createTaskSpec(), "planner-json-tool-code");
+
+    expect(plan.map((step) => step.skillName)).toEqual(["open_page", "observe_page", "summarize_findings"]);
+  });
+
+  it("fails on invalid JSON without a recoverable tool call", async () => {
     const planner = createPlannerService('planner response: {"steps":[{"skillName":"open_page"');
 
     await expect(planner.buildPlan(createTaskSpec(), "planner-json-invalid")).rejects.toThrow(

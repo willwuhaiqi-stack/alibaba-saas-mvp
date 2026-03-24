@@ -23,11 +23,17 @@ export interface ControlSummary {
   disabled: boolean;
 }
 
+export interface LinkSummary {
+  text: string;
+  href: string;
+}
+
 export interface StructuredPerception {
   url: string;
   title: string;
   domSummary: string[];
   visibleTextBlocks: string[];
+  linkSummaries?: LinkSummary[];
   tableSummaries: TableSummary[];
   formSummaries: FormSummary[];
   controlSummaries: ControlSummary[];

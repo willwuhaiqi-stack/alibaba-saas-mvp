@@ -1,0 +1,40 @@
+import { loadAppConfig } from "../src/config/load";
+import {
+  executeAlibabaLowRiskWriteDryRun,
+} from "../src/runs/alibaba_low_risk_write_sample";
+import { DEFAULT_ALIBABA_PROFILE_ID } from "../src/runs/alibaba_real_readonly";
+
+async function main() {
+  const config = loadAppConfig();
+  const profileId = process.env.ALIBABA_PROFILE_ID?.trim() || DEFAULT_ALIBABA_PROFILE_ID;
+  const accountId = process.env.ALIBABA_ACCOUNT_ID?.trim() || undefined;
+  const targetUrl = process.env.ALIBABA_WRITE_TARGET_URL?.trim() || undefined;
+
+  const result = await executeAlibabaLowRiskWriteDryRun(config, {
+    profileId,
+    accountId,
+    targetUrl,
+  });
+
+  console.log(
+    JSON.stringify(
+      {
+        status: "completed",
+        mode: "dry_run",
+        profileId,
+        outcome: result.report.status,
+        manifestPath: result.manifestPath,
+        reportJsonPath: result.reportJsonPath,
+        reportMarkdownPath: result.reportMarkdownPath,
+        confirmationCode: result.report.confirmationCode,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

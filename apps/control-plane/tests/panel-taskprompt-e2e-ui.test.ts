@@ -162,21 +162,25 @@ function extractScript(html: string) {
 }
 
 describe("panel taskPrompt end-to-end UI", () => {
-  it("drafts from taskPrompt, waits for manual preview, then approves and completes a real run", async () => {
+  it("keeps the MVP closure stable from taskPrompt draft through final report visibility", async () => {
     const document = createFakeDocument();
-    const validTaskPrompt = "Open the target page, observe page content, read the form, search Ready to ship, and produce a readonly summary report.";
-    const vagueTaskPrompt = "帮我弄一下";
+    const validTaskPrompt =
+      "\u6253\u5f00 163.com \u9996\u9875\uff0c\u8bfb\u53d6\u5f53\u524d\u9996\u9875\u6700\u663e\u773c\u7684 3 \u6761\u65b0\u95fb\u6807\u9898\uff1b\u6bcf\u6761\u90fd\u7ed9\u51fa\u6807\u9898\u3001\u5bf9\u5e94\u94fe\u63a5\uff08\u5982\u679c\u9875\u9762\u53ef\u89c1\uff09\u3001\u4ee5\u53ca\u4e00\u53e5\u4e2d\u6587\u6458\u8981\u3002\u6574\u4e2a\u8fc7\u7a0b\u53ea\u8bfb\uff0c\u4e0d\u505a\u767b\u5f55\u3001\u4e0d\u505a\u5199\u5165\u3001\u4e0d\u70b9\u4f1a\u6539\u53d8\u72b6\u6001\u7684\u6309\u94ae\u3002";
+    const vagueTaskPrompt = "\u5e2e\u6211\u5f04\u4e00\u4e0b";
+    const firstTitle = "\u5de5\u4f53\u5c06\u8fce5.5\u4e07\u7403\u8ff7\uff01\u5317\u4eac\u8b66\u65b9\u53d1\u5e03\u6587\u660e\u89c2\u8d5b\u63d0\u793a";
+    const secondTitle = "\u6865\u4e0a\u7a81\u53d1\uff01\u5927\u96e8\u4e2d\uff0c\u7ea2\u8863\u7537\u5b50\u5f92\u624b\u6309\u4e0b\u51e0\u5341\u516c\u65a4\u91cd\u94a2\u677f";
+    const thirdTitle = "\"1\u5143\u8d2d\u8f66\"\u5546\u5bb6\u62d2\u53d1\u8d27\uff0c\u6cd5\u9662\u9a73\u56de\u6d88\u8d39\u8005\u8bc9\u8bf7";
     const draftPayload = {
-      taskId: "draft-task",
-      title: "Draft task",
-      goal: "Open the page and summarize findings.",
-      startUrl: "https://example.com",
-      allowedDomains: ["example.com"],
-      expectedOutcome: "A readonly summary report.",
-      expectedOutput: "A summary report.",
+      taskId: "news-headlines-draft-task",
+      title: "\u8bfb\u53d6 163 \u9996\u9875\u4e09\u6761\u65b0\u95fb",
+      goal: "\u6253\u5f00 163 \u9996\u9875\uff0c\u8bfb\u53d6 3 \u6761\u65b0\u95fb\u6807\u9898\u3001\u94fe\u63a5\u548c\u4e00\u53e5\u6458\u8981\u3002",
+      startUrl: "https://163.com",
+      allowedDomains: ["163.com"],
+      expectedOutcome: "\u8fd4\u56de 3 \u6761\u65b0\u95fb\u6807\u9898\u3001\u94fe\u63a5\u548c\u4e00\u53e5\u6458\u8981\u3002",
+      expectedOutput: "3 items with title, link, and one-line summary.",
       mode: "read_only",
-      preferredSkills: ["open_page", "observe_page", "read_form", "search_keyword", "summarize_findings"],
-      searchKeywords: ["Ready to ship"],
+      preferredSkills: ["open_page", "observe_page", "summarize_findings"],
+      input: { targetCount: 3 },
     };
 
     let currentPreviewToken = "draft-preview-token-1";
@@ -252,14 +256,22 @@ describe("panel taskPrompt end-to-end UI", () => {
           plannerMode: "real_provider",
           previewToken: currentPreviewToken,
           taskSummary: {
-            taskId: "draft-task",
-            title: "Draft task",
-            goal: "Open the page and summarize findings.",
+            taskId: "news-headlines-draft-task",
+            title: "\u8bfb\u53d6 163 \u9996\u9875\u4e09\u6761\u65b0\u95fb",
+            goal: "\u6253\u5f00 163 \u9996\u9875\uff0c\u8bfb\u53d6 3 \u6761\u65b0\u95fb\u6807\u9898\u3001\u94fe\u63a5\u548c\u4e00\u53e5\u6458\u8981\u3002",
             mode: "read_only",
             taskFile: null,
           },
           planSteps: [
             { stepIndex: 1, title: "open_page", kind: "read_only", tool: "open_page", summary: "open_page" },
+            { stepIndex: 2, title: "observe_page", kind: "read_only", tool: "observe_page", summary: "observe_page" },
+            {
+              stepIndex: 3,
+              title: "summarize_findings",
+              kind: "read_only",
+              tool: "summarize_findings",
+              summary: "summarize_findings",
+            },
           ],
         });
       }
@@ -279,7 +291,7 @@ describe("panel taskPrompt end-to-end UI", () => {
           finishedAt: "2026-03-21T12:11:00.000Z",
           provider: "minimax",
           model: "MiniMax-M2.1",
-          summary: "Completed 4 steps.",
+          summary: "Captured 3 visible listing items with title, link, and summary.",
         });
 
         return createJsonResponse(200, {
@@ -301,7 +313,7 @@ describe("panel taskPrompt end-to-end UI", () => {
           finishedAt: "2026-03-21T12:11:00.000Z",
           provider: "minimax",
           model: "MiniMax-M2.1",
-          resultSummary: "Completed 4 steps.",
+          resultSummary: "Captured 3 visible listing items with title, link, and summary.",
           evidencePaths: {},
         });
       }
@@ -310,8 +322,25 @@ describe("panel taskPrompt end-to-end UI", () => {
         return createJsonResponse(200, {
           runId: "draft-approved-run",
           status: "completed",
-          finalSummary: "Completed 4 steps.",
-          reportMarkdown: "# Draft Approved Run\n\n- summary: Completed 4 steps.",
+          finalSummary: "Captured 3 visible listing items with title, link, and summary.",
+          reportMarkdown: [
+            "# Draft Approved Run",
+            "",
+            "- summary: Captured 3 visible listing items with title, link, and summary.",
+            "",
+            "## Final Deliverable",
+            `1. title: ${firstTitle}`,
+            "   link: https://www.163.com/news/article-1.html",
+            "   summary: \u5317\u4eac\u8b66\u65b9\u53d1\u5e03\u89c2\u8d5b\u63d0\u793a\uff0c\u63d0\u9192\u7403\u8ff7\u6587\u660e\u89c2\u8d5b\u3002",
+            "",
+            `2. title: ${secondTitle}`,
+            "   link: https://www.163.com/news/article-2.html",
+            "   summary: \u7537\u5b50\u5728\u96e8\u4e2d\u7a33\u4f4f\u91cd\u94a2\u677f\uff0c\u907f\u514d\u6b21\u751f\u98ce\u9669\u3002",
+            "",
+            `3. title: ${thirdTitle}`,
+            "   link: https://www.163.com/dy/article/KOJR4T0K0514R9M0.html?clickfrom=w_yw",
+            "   summary: \u6cd5\u9662\u8ba4\u5b9a\u5408\u540c\u4e0d\u6210\u7acb\uff0c\u9a73\u56de\u6d88\u8d39\u8005\u8bc9\u8bf7\u3002",
+          ].join("\\n"),
           reportJsonPath: "D:\\3.21agent\\reports\\draft-approved-run.json",
           reportMarkdownPath: "D:\\3.21agent\\reports\\draft-approved-run.md",
         });
@@ -368,14 +397,16 @@ describe("panel taskPrompt end-to-end UI", () => {
     const runsList = document.elements.get("runs-list")!;
     const runRunId = document.elements.get("run-runId")!;
     const runStatus = document.elements.get("run-status")!;
+    const finalReportMessage = document.elements.get("final-report-message")!;
+    const finalReport = document.elements.get("final-report")!;
 
     taskPromptInput.value = validTaskPrompt;
     await draftForm.dispatch("submit");
     await flushMicrotasks();
 
     expect(draftMessage.textContent).toContain("Loaded taskPayloadDraft into the taskPayload JSON field");
-    expect(draftResult.textContent).toContain("\"taskId\": \"draft-task\"");
-    expect(planTaskPayloadInput.value).toContain("\"taskId\": \"draft-task\"");
+    expect(draftResult.textContent).toContain("\"taskId\": \"news-headlines-draft-task\"");
+    expect(planTaskPayloadInput.value).toContain("\"taskId\": \"news-headlines-draft-task\"");
     expect(approveRow.classList.contains("hidden")).toBe(true);
     expect(fetchCalls.some((call) => call.url === "/api/panel/plan")).toBe(false);
     expect(fetchCalls.some((call) => call.url === "/api/panel/run")).toBe(false);
@@ -398,6 +429,13 @@ describe("panel taskPrompt end-to-end UI", () => {
     expect(runStatus.textContent).toBe("completed");
     expect(runsMessage.textContent).toContain("Recent runs loaded");
     expect(runsList.children.length).toBeGreaterThan(0);
+    expect(finalReportMessage.textContent).toContain("Loaded final report from real artifacts.");
+    expect(finalReport.textContent).toContain("## Final Deliverable");
+    expect(finalReport.textContent).toContain(`title: ${firstTitle}`);
+    expect(finalReport.textContent).toContain("link: https://www.163.com/news/article-1.html");
+    expect(finalReport.textContent).toContain(`title: ${secondTitle}`);
+    expect(finalReport.textContent).toContain(`title: ${thirdTitle}`);
+    expect(finalReport.textContent).toContain("summary: \u6cd5\u9662\u8ba4\u5b9a\u5408\u540c\u4e0d\u6210\u7acb\uff0c\u9a73\u56de\u6d88\u8d39\u8005\u8bc9\u8bf7\u3002");
 
     taskPromptInput.value = vagueTaskPrompt;
     await draftForm.dispatch("submit");

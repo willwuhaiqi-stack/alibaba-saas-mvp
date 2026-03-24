@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alibaba International Seller Center - Product List</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fa;
+        --panel: #ffffff;
+        --ink: #1f2937;
+        --muted: #6b7280;
+        --accent: #ff6a00;
+        --border: #e5e7eb;
+        --success: #15803d;
+        --warning: #b45309;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "PingFang SC", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      header {
+        background: linear-gradient(120deg, #ffecd2, #fcb69f);
+        padding: 20px 28px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      }
+
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .page-shell {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 20px;
+      }
+
+      .sidebar,
+      .content-panel {
+        background: var(--panel);
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      .sidebar {
+        padding: 20px;
+      }
+
+      .sidebar h2 {
+        margin-top: 0;
+        font-size: 16px;
+      }
+
+      .sidebar ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .sidebar li {
+        padding: 10px 0;
+        color: var(--muted);
+      }
+
+      .content-panel {
+        padding: 24px;
+      }
+
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .toolbar .crumb {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .toolbar .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 106, 0, 0.12);
+        color: #9a3412;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 14px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      thead {
+        background: #f9fafb;
+      }
+
+      .product-link {
+        color: #0f766e;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .product-meta {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+
+      .status-chip {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .status-live {
+        background: rgba(21, 128, 61, 0.12);
+        color: var(--success);
+      }
+
+      .status-draft {
+        background: rgba(180, 83, 9, 0.12);
+        color: var(--warning);
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .actions button {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: white;
+        padding: 6px 12px;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>Alibaba.com Seller Center</div>
+      <h1>Product Management - Product List</h1>
+      <p>Readonly representative page for visible product list inspection. Do not submit or change product status.</p>
+    </header>
+
+    <main>
+      <div class="page-shell">
+        <aside class="sidebar">
+          <h2>Seller Backend Navigation</h2>
+          <ul>
+            <li>Dashboard</li>
+            <li>Product Management</li>
+            <li>Orders</li>
+            <li>Messages</li>
+            <li>Marketing Tools</li>
+          </ul>
+        </aside>
+
+        <section class="content-panel">
+          <div class="toolbar">
+            <div>
+              <div class="crumb">Seller Center / Product Management / Product List</div>
+              <h2>Visible Product Rows</h2>
+            </div>
+            <span class="tag">Readonly inspection only</span>
+          </div>
+
+          <table aria-label="alibaba-product-list">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Status</th>
+                <th>Price</th>
+                <th>Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <a class="product-link" href="https://hz.my.alibaba.com/product/sku-001">Solar Garden Light</a>
+                  <span class="product-meta">SKU: SGL-001</span>
+                </td>
+                <td><span class="status-chip status-live">Active</span></td>
+                <td>US $12.50</td>
+                <td>2026-03-21 09:12</td>
+                <td><div class="actions"><button type="button">Edit</button><button type="button">Promote</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <a class="product-link" href="https://hz.my.alibaba.com/product/sku-002">Portable Blender Bottle</a>
+                  <span class="product-meta">SKU: PBB-002</span>
+                </td>
+                <td><span class="status-chip status-live">Active</span></td>
+                <td>US $18.90</td>
+                <td>2026-03-21 08:40</td>
+                <td><div class="actions"><button type="button">Edit</button><button type="button">Promote</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <a class="product-link" href="https://hz.my.alibaba.com/product/sku-003">Bamboo Laptop Stand</a>
+                  <span class="product-meta">SKU: BLS-003</span>
+                </td>
+                <td><span class="status-chip status-live">Active</span></td>
+                <td>US $21.00</td>
+                <td>2026-03-20 19:05</td>
+                <td><div class="actions"><button type="button">Edit</button><button type="button">Promote</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <a class="product-link" href="https://hz.my.alibaba.com/product/sku-004">Wireless Charging Pad</a>
+                  <span class="product-meta">SKU: WCP-004</span>
+                </td>
+                <td><span class="status-chip status-draft">Draft</span></td>
+                <td>US $9.80</td>
+                <td>2026-03-20 17:32</td>
+                <td><div class="actions"><button type="button">Edit</button><button type="button">Preview</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <a class="product-link" href="https://hz.my.alibaba.com/product/sku-005">Minimalist Desk Clock</a>
+                  <span class="product-meta">SKU: MDC-005</span>
+                </td>
+                <td><span class="status-chip status-live">Active</span></td>
+                <td>US $15.20</td>
+                <td>2026-03-20 16:18</td>
+                <td><div class="actions"><button type="button">Edit</button><button type="button">Promote</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <a class="product-link" href="https://hz.my.alibaba.com/product/sku-006">Travel Compression Cubes</a>
+                  <span class="product-meta">SKU: TCC-006</span>
+                </td>
+                <td><span class="status-chip status-live">Active</span></td>
+                <td>US $11.30</td>
+                <td>2026-03-20 15:44</td>
+                <td><div class="actions"><button type="button">Edit</button><button type="button">Promote</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

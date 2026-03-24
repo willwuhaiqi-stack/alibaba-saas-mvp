@@ -1,0 +1,26 @@
+{
+  "taskId": "alibaba-product-list-readonly",
+  "title": "Alibaba International Seller Center Product List Readonly Audit",
+  "goal": "Open the Alibaba International seller backend product list page, read only the visible product list information, and summarize the current visible rows without changing any state.",
+  "startPath": "apps/control-plane/demo/alibaba-product-list-demo.html",
+  "allowedDomains": ["file"],
+  "expectedOutcome": "Detect that the page is a backend product list page, return visible product rows and page-level columns, and clearly state that no write actions were executed.",
+  "expectedOutput": "Return a readonly structured result. Include pageType, visibleProductCount, columnHeaders, and at least the first 5 visible items with title, status, price, updatedAt, and link if visible.",
+  "constraints": [
+    "Readonly only. Do not click any action button.",
+    "Do not edit, publish, submit, or change product state.",
+    "Summarize only the currently visible product rows."
+  ],
+  "mode": "read_only",
+  "preferredSkills": ["open_page", "observe_page", "read_table", "summarize_findings", "verify_status"],
+  "browserSession": {
+    "profileId": "default",
+    "persistProfile": true,
+    "reuseCookies": true
+  },
+  "input": {
+    "targetCount": 5,
+    "expectedPageType": "backend_product_list",
+    "visibleRowMinimum": 5
+  }
+}

@@ -8,6 +8,7 @@ import { applyHumanDecision, type HumanDecisionInput } from "./graph/human";
 import type { BrainRuntime } from "./graph/runtime";
 import { createInitialBrainState } from "./graph/state";
 import { PlannerService } from "./planner/planner_service";
+import { UnsupportedCapabilityInvoker, type CapabilityInvoker } from "./capabilities/base";
 import { SkillRegistry } from "./skills/registry";
 import { VerifierService } from "./verifier/verifier_service";
 
@@ -22,6 +23,7 @@ export function createBrainOrchestrator(
   worker: BrowserWorker,
   tracer: Tracer,
   checkpointStore: CheckpointStore,
+  capabilityInvoker: CapabilityInvoker = new UnsupportedCapabilityInvoker(),
 ): BrainOrchestrator {
   const gateway = new LiteLLMRouter(config, tracer);
   const runtime: BrainRuntime = {
@@ -32,6 +34,7 @@ export function createBrainOrchestrator(
     checkpointStore,
     planner: new PlannerService(config, gateway),
     verifier: new VerifierService(config, gateway),
+    capabilityInvoker,
     skills: new SkillRegistry(),
   };
 

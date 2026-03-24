@@ -25,15 +25,20 @@ export const controlSummarySchema = z.object({
   disabled: z.boolean(),
 });
 
+export const linkSummarySchema = z.object({
+  text: z.string(),
+  href: z.string(),
+});
+
 export const structuredPerceptionSchema = z.object({
   url: z.string().min(1),
   title: z.string().min(1),
   domSummary: z.array(z.string()),
   visibleTextBlocks: z.array(z.string()),
+  linkSummaries: z.array(linkSummarySchema).default([]),
   tableSummaries: z.array(tableSummarySchema),
   formSummaries: z.array(formSummarySchema),
   controlSummaries: z.array(controlSummarySchema),
   stateTags: z.array(z.string()),
   navigationContext: z.array(z.string()),
 });
-

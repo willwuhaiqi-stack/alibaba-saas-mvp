@@ -5,6 +5,7 @@ import type { BrainConfig, BrainState, TaskSpec } from "@browser-brain/shared";
 
 import { JsonCheckpointStore } from "../runs/json_checkpoint_store";
 import type { RunTaskOptions } from "../runs/human_approval";
+import { createControlPlaneCapabilityInvoker } from "../runs/brain_capability_invocation";
 
 export async function runTask(config: BrainConfig, taskSpec: TaskSpec, options?: RunTaskOptions): Promise<BrainState> {
   const worker = new StagehandAdapter({
@@ -25,6 +26,12 @@ export async function runTask(config: BrainConfig, taskSpec: TaskSpec, options?:
   });
   const tracer = new LangfuseTracer(config);
   const checkpointStore = new JsonCheckpointStore(config.app.checkpointDir);
-  const orchestrator = createBrainOrchestrator(config, worker, tracer, checkpointStore);
+  const orchestrator = createBrainOrchestrator(
+    config,
+    worker,
+    tracer,
+    checkpointStore,
+    createControlPlaneCapabilityInvoker(config),
+  );
   return orchestrator.runTask(taskSpec, options);
 }

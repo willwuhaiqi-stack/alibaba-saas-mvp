@@ -33,6 +33,11 @@ export function createSelectNextStepNode(runtime: BrainRuntime) {
         details: {
           selectedStep: nextStep?.title ?? null,
           approvalRequired,
+          stepType: nextStep?.stepType ?? "skill",
+          selectedCapabilityId: nextStep?.capabilityInvocation?.capabilityId ?? null,
+          selectedOperation: nextStep?.capabilityInvocation?.operation ?? null,
+          selectionReason: nextStep?.capabilityInvocation?.selectionReason ?? null,
+          approvalRequirement: nextStep?.capabilityInvocation?.approvalRequirement ?? null,
         },
       }),
     };

@@ -3,6 +3,7 @@ import type { LiteLLMRouter } from "@browser-brain/model-gateway";
 import type { BrainConfig, CheckpointStore, Tracer } from "@browser-brain/shared";
 
 import type { PlannerService } from "../planner/planner_service";
+import type { CapabilityInvoker } from "../capabilities/base";
 import type { SkillRegistry } from "../skills/registry";
 import type { VerifierService } from "../verifier/verifier_service";
 
@@ -14,5 +15,6 @@ export interface BrainRuntime {
   checkpointStore: CheckpointStore;
   planner: PlannerService;
   verifier: VerifierService;
+  capabilityInvoker: CapabilityInvoker;
   skills: SkillRegistry;
 }

@@ -166,6 +166,7 @@ export async function launchBrowserSession(options: BrowserSessionOptions): Prom
   const sessionConfig = options.sessionConfig;
   const persistent = sessionConfig?.persistProfile ?? options.persistProfile;
   const reuseCookies = sessionConfig?.reuseCookies ?? options.reuseCookies;
+  const cdpEndpointUrl = sessionConfig?.cdpEndpointUrl?.trim();
   const profilePaths = resolveProfilePaths(
     options.profilesDir,
     sessionConfig?.profileId ?? options.defaultProfileId,
@@ -177,8 +178,13 @@ export async function launchBrowserSession(options: BrowserSessionOptions): Prom
 
   let browser: Browser | null = null;
   let context: BrowserContext;
+  let attachedOverCdp = false;
 
-  if (persistent) {
+  if (cdpEndpointUrl) {
+    browser = await chromium.connectOverCDP(cdpEndpointUrl);
+    attachedOverCdp = true;
+    context = browser.contexts()[0] ?? await browser.newContext();
+  } else if (persistent) {
     context = await chromium.launchPersistentContext(profilePaths.profileDir, {
       headless: options.headless,
       executablePath: options.executablePath,
@@ -205,8 +211,14 @@ export async function launchBrowserSession(options: BrowserSessionOptions): Prom
     await restoreCookiesIfPresent(context, profilePaths.cookieStatePath);
   }
 
-  const page = context.pages()[0] ?? await context.newPage();
+  const page =
+    context.pages().find((candidate) =>
+      (sessionConfig?.attachUrlIncludes ?? []).some((fragment) => candidate.url().includes(fragment)),
+    ) ??
+    context.pages()[0] ??
+    await context.newPage();
   page.setDefaultTimeout(options.timeoutMs);
+  page.setDefaultNavigationTimeout(options.timeoutMs);
 
   return {
     context,
@@ -218,8 +230,10 @@ export async function launchBrowserSession(options: BrowserSessionOptions): Prom
       return persistSessionState(context, page, profilePaths, persistent, sessionConfig);
     },
     async close() {
-      await persistSessionState(context, page, profilePaths, persistent, sessionConfig).catch(() => undefined);
-      await context.close();
+      await persistSessionState(context, page, profilePaths, persistent || attachedOverCdp, sessionConfig).catch(() => undefined);
+      if (!attachedOverCdp) {
+        await context.close();
+      }
       if (browser) {
         await browser.close();
       }

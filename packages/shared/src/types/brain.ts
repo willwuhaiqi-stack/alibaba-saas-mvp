@@ -1,4 +1,5 @@
 export type RiskLevel = "read_only" | "low_risk_write" | "high_risk_write";
+export type StepType = "skill" | "capability_invocation";
 export type GraphNodeName =
   | "intake"
   | "plan"
@@ -19,7 +20,8 @@ export type SkillName =
   | "fill_form"
   | "submit_and_wait"
   | "verify_status"
-  | "summarize_findings";
+  | "summarize_findings"
+  | "invoke_capability";
 
 export type RunStatus = "queued" | "running" | "waiting_human" | "completed" | "failed";
 
@@ -35,6 +37,8 @@ export interface BrowserSessionConfig {
   persistProfile?: boolean;
   reuseCookies?: boolean;
   storageStatePath?: string;
+  cdpEndpointUrl?: string;
+  attachUrlIncludes?: string[];
   loginCheck?: LoginStateCheck;
 }
 
@@ -55,8 +59,23 @@ export interface TaskSpec {
   input?: Record<string, unknown>;
 }
 
+export type CapabilityInvocationDecision = "finalize" | "retry" | "replan" | "await_human_approval";
+
+export interface CapabilityInvocationStepContract {
+  capabilityId: string;
+  operation: string;
+  target: string;
+  payload: Record<string, unknown>;
+  constraints: string[];
+  expectedResult: string;
+  verifierHints: string[];
+  approvalRequirement: "none" | "human_before_execute";
+  selectionReason: string;
+}
+
 export interface StepPlan {
   stepId: string;
+  stepType?: StepType;
   title: string;
   skillName: SkillName;
   intent: string;
@@ -64,6 +83,7 @@ export interface StepPlan {
   riskLevel: RiskLevel;
   readOnly: boolean;
   input: Record<string, unknown>;
+  capabilityInvocation?: CapabilityInvocationStepContract;
 }
 
 export interface ActionArtifact {
@@ -85,6 +105,33 @@ export interface ActionResult {
   error?: {
     code: string;
     message: string;
+  };
+}
+
+export interface CapabilityInvocationResult {
+  status: "success" | "blocked" | "failed";
+  capabilityId: string;
+  operation: string;
+  result: Record<string, unknown>;
+  evidence: {
+    adapterSource?: string | null;
+    sources: string[];
+    summary: string[];
+    debug?: Record<string, unknown>;
+  };
+  verification: {
+    passed: boolean;
+    reason: string;
+    decision: CapabilityInvocationDecision;
+  };
+  blocker: {
+    type: string;
+    summary: string;
+  } | null;
+  nextAction: {
+    decision: CapabilityInvocationDecision;
+    reason: string;
+    pathId: string | null;
   };
 }
 
@@ -115,4 +162,38 @@ export interface FinalReport {
   verificationSummary: string;
   fallbackSummary: string;
   artifactPaths: string[];
+  deliverableItems?: Array<{
+    title: string;
+    href: string | null;
+    summary: string;
+  }>;
+  pageSections?: Array<{
+    pageKind: string;
+    heading: string;
+    summary: string;
+    visibleRowCount?: number;
+    columnHeaders?: string[];
+    metrics?: Array<{
+      label: string;
+      value: string;
+      trend?: string | null;
+    }>;
+    keySignals?: string[];
+    deliverableItems?: Array<{
+      title: string;
+      href: string | null;
+      summary: string;
+    }>;
+  }>;
+  capabilityInvocations?: Array<{
+    capabilityId: string;
+    operation: string;
+    status: string;
+    selectionReason: string;
+    resultSummary: string;
+    verifierDecision: CapabilityInvocationDecision;
+    verificationReason: string;
+    nextAction: string;
+    evidenceSummary: string[];
+  }>;
 }

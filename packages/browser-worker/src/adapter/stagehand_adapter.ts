@@ -63,7 +63,19 @@ export class StagehandAdapter implements BrowserWorker {
 
   async openPage(url: string): Promise<PageMeta> {
     await this.initSession();
-    await this.page.goto(url, { waitUntil: "domcontentloaded" });
+    const currentUrl = this.page.url();
+    if (currentUrl === url) {
+      await this.page.waitForTimeout(1500);
+      return this.getPageMeta();
+    }
+
+    await this.page.goto(url, {
+      waitUntil: "domcontentloaded",
+      timeout: this.options.timeoutMs,
+    });
+    if (/\/prod\/product_manage|\/product\/manage_products|data\.alibaba\.com/i.test(url)) {
+      await this.page.waitForTimeout(2000);
+    }
     return this.getPageMeta();
   }
 
