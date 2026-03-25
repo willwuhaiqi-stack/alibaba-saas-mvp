@@ -11,6 +11,8 @@
     "alibaba:login:prepare": "tsx scripts/prepare_alibaba_login_profile.ts",
     "alibaba:real:status": "tsx scripts/check_alibaba_login_profile.ts",
     "alibaba:real:readonly": "tsx scripts/run_alibaba_real_readonly.ts",
+    "alibaba:product-center:full-readonly": "tsx scripts/run_alibaba_product_center_full_readonly.ts",
+    "alibaba:inquiry:capture:ollama": "tsx scripts/run_alibaba_inquiry_capture_with_ollama.ts",
     "alibaba:real:audit": "tsx scripts/run_alibaba_backoffice_multipage.ts",
     "alibaba:inventory:v1": "tsx scripts/run_alibaba_backoffice_inventory.ts",
     "alibaba:p1:upgrade": "tsx scripts/run_alibaba_p1_upgrade.ts",

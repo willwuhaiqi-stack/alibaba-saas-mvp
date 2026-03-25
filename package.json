@@ -14,6 +14,7 @@
     "alibaba:login:prepare": "npm run alibaba:login:prepare --workspace @browser-brain/control-plane",
     "alibaba:real:status": "npm run alibaba:real:status --workspace @browser-brain/control-plane",
     "alibaba:real:readonly": "npm run alibaba:real:readonly --workspace @browser-brain/control-plane",
+    "alibaba:inquiry:capture:ollama": "npm run alibaba:inquiry:capture:ollama --workspace @browser-brain/control-plane",
     "alibaba:real:audit": "npm run alibaba:real:audit --workspace @browser-brain/control-plane",
     "alibaba:inventory:v1": "npm run alibaba:inventory:v1 --workspace @browser-brain/control-plane",
     "alibaba:p1:upgrade": "npm run alibaba:p1:upgrade --workspace @browser-brain/control-plane",

@@ -282,11 +282,56 @@ export interface BackofficePanelSummary {
   latestReports: BackofficeLatestReportCard[];
   p1UpgradeStatus: BackofficeP1UpgradeStatusSummary | null;
   capabilityOverview: BackofficeCapabilityOverviewSummary | null;
+  productCenter: BackofficeCustomerProductCenterSummary | null;
   writeSample: BackofficeWriteSampleSummary;
   recentRuns: BackofficeRecentRunEntry[];
   changesSincePrevious: BackofficeChangesSincePreviousSummary | null;
   operationsBrain: BackofficeOperationsBrainSummary | null;
   stateGuide: BackofficeStateGuideEntry[];
+}
+
+export interface BackofficeCustomerProductCenterSummary {
+  generatedAt: string;
+  moduleName: string;
+  available: boolean;
+  currentState: string;
+  executionEligibility: string;
+  verificationStatus: string | null;
+  dataState: string | null;
+  recordCount: number | null;
+  pageCount?: number | null;
+  scannedPageCount?: number | null;
+  listReadSummary: string;
+  businessMeaning: string;
+  readableFields: string[];
+  statusBuckets: {
+    all: number;
+    onSale: number;
+    offline: number;
+    rejected: number;
+    pending: number;
+    draft: number;
+    unknown: number;
+  };
+  filterOptions: {
+    owners: string[];
+    groups: string[];
+    statuses: string[];
+  };
+  items: Array<{
+    itemId: string | null;
+    title: string;
+    imageUrl: string | null;
+    modelGroup: string | null;
+    productType: string | null;
+    price: string | null;
+    owner: string | null;
+    updatedAt: string | null;
+    status: string | null;
+    monthlyExposure: string | null;
+    summary: string;
+  }>;
+  sourcePaths: string[];
 }
 
 export interface BackofficeActionResult {
@@ -375,6 +420,125 @@ interface AlibabaInventoryReport {
   sourceRunId?: string;
   sourceReportPath?: string;
   moduleMap?: AlibabaInventoryModuleMapEntry[];
+}
+
+interface AlibabaMultipageReadonlyDeliverableItem {
+  title: string;
+  href?: string | null;
+  summary: string;
+}
+
+interface AlibabaMultipageReadonlyPageSection {
+  pageKind: string;
+  heading?: string;
+  summary?: string;
+  visibleRowCount?: number;
+  deliverableItems?: AlibabaMultipageReadonlyDeliverableItem[];
+}
+
+interface AlibabaMultipageReadonlyReport {
+  generatedAt?: string;
+  pageSections?: AlibabaMultipageReadonlyPageSection[];
+}
+
+interface AlibabaProductCenterFullReadonlyItem {
+  itemId?: string | null;
+  title: string;
+  imageUrl?: string | null;
+  modelGroup?: string | null;
+  productType?: string | null;
+  price?: string | null;
+  owner?: string | null;
+  updatedAt?: string | null;
+  status?: string | null;
+  monthlyExposure?: string | null;
+  href?: string | null;
+  summary: string;
+}
+
+interface AlibabaProductCenterFullReadonlyReport {
+  generatedAt: string;
+  totalProductCount: number;
+  pageSize: number;
+  pageCount: number;
+  scannedPageCount: number;
+  scannedItemCount: number;
+  businessMeaning: string;
+  listReadSummary: string;
+  readableFields: string[];
+  previewItems?: AlibabaProductCenterFullReadonlyItem[];
+  items?: AlibabaProductCenterFullReadonlyItem[];
+}
+
+function normalizeProductCenterStatusBucket(status: string | null | undefined):
+  | "onSale"
+  | "offline"
+  | "rejected"
+  | "pending"
+  | "draft"
+  | "unknown" {
+  const text = (status ?? "").trim();
+  if (!text) {
+    return "unknown";
+  }
+  if (/(上架|on sale)/i.test(text)) {
+    return "onSale";
+  }
+  if (/(下架|offline)/i.test(text)) {
+    return "offline";
+  }
+  if (/(审核不通过|rejected)/i.test(text)) {
+    return "rejected";
+  }
+  if (/(审核中|pending)/i.test(text)) {
+    return "pending";
+  }
+  if (/(草稿|draft)/i.test(text)) {
+    return "draft";
+  }
+  return "unknown";
+}
+
+function findMultipageReadonlyPageSection(
+  value: unknown,
+  pageKind: string,
+): AlibabaMultipageReadonlyPageSection | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const match = findMultipageReadonlyPageSection(item, pageKind);
+      if (match) {
+        return match;
+      }
+    }
+    return null;
+  }
+
+  const record = value as Record<string, unknown>;
+  const pageSections = record.pageSections;
+  if (Array.isArray(pageSections)) {
+    const match = pageSections.find((item) => {
+      if (!item || typeof item !== "object") {
+        return false;
+      }
+      return (item as AlibabaMultipageReadonlyPageSection).pageKind === pageKind;
+    });
+    if (match && typeof match === "object") {
+      return match as AlibabaMultipageReadonlyPageSection;
+    }
+  }
+
+  for (const nestedValue of Object.values(record)) {
+    const match = findMultipageReadonlyPageSection(nestedValue, pageKind);
+    if (match) {
+      return match;
+    }
+  }
+
+  return null;
 }
 
 interface AlibabaWriteSampleDryRunPayload {
@@ -643,6 +807,50 @@ function readLatestInventoryReport(reportsDir: string): { path: string; data: Al
     path: latestJsonPath,
     data: latestInventory,
   };
+}
+
+function readLatestMultipageReadonlyReport(
+  reportsDir: string,
+): { path: string; data: AlibabaMultipageReadonlyReport } | null {
+  const latestJsonPath = findLatestFile(reportsDir, /^alibaba-backoffice-multipage-readonly-\d+\.json$/i);
+  const latestReport = tryReadJsonFile<AlibabaMultipageReadonlyReport>(latestJsonPath);
+  if (!latestJsonPath || !latestReport) {
+    return null;
+  }
+
+  return {
+    path: latestJsonPath,
+    data: latestReport,
+  };
+}
+
+function readLatestProductCenterFullReadonlyReport(
+  reportsDir: string,
+): { path: string; data: AlibabaProductCenterFullReadonlyReport } | null {
+  const candidates = readdirSync(reportsDir)
+    .filter((name) => /^alibaba-product-center-full-readonly-(latest|\d+)\.json$/i.test(name))
+    .map((name) => path.join(reportsDir, name))
+    .map((filePath) => {
+      const data = tryReadJsonFile<AlibabaProductCenterFullReadonlyReport>(filePath);
+      if (!data) {
+        return null;
+      }
+      return {
+        path: filePath,
+        data,
+        score:
+          (data.scannedItemCount ?? 0) * 1000 +
+          (data.scannedPageCount ?? 0) * 10 +
+          (data.totalProductCount ?? 0),
+      };
+    })
+    .filter((item): item is { path: string; data: AlibabaProductCenterFullReadonlyReport; score: number } => Boolean(item))
+    .sort((left, right) => right.score - left.score || right.data.generatedAt.localeCompare(left.data.generatedAt));
+  const best = candidates[0];
+  if (!best) {
+    return null;
+  }
+  return { path: best.path, data: best.data };
 }
 
 function buildStateGuide(): BackofficeStateGuideEntry[] {
@@ -1769,6 +1977,147 @@ function buildOperationsBrain(reportsDir: string, summary: {
   };
 }
 
+function buildCustomerProductCenterSummary(
+  reportsDir: string,
+  latestReports: BackofficeLatestReportCard[],
+  capabilityOverview: BackofficeCapabilityOverviewSummary | null,
+): BackofficeCustomerProductCenterSummary | null {
+  const inventoryBundle = readLatestInventoryReport(reportsDir);
+  const multipageReadonlyBundle = readLatestMultipageReadonlyReport(reportsDir);
+  const fullReadonlyBundle = readLatestProductCenterFullReadonlyReport(reportsDir);
+  const productModule =
+    (Array.isArray(inventoryBundle?.data.moduleMap) ? inventoryBundle?.data.moduleMap : []).find((item) => {
+      const known = getKnownModule(item.route, item.moduleName);
+      return known?.key === "backend_product_list";
+    }) ?? null;
+  const productPageSection = findMultipageReadonlyPageSection(multipageReadonlyBundle?.data, "backend_product_list");
+  const productCapability =
+    capabilityOverview?.capabilities.find((item) => item.capabilityId === "alibaba.product_management.single_product_status_toggle") ?? null;
+  const alibabaLatestReport = latestReports.find((item) => item.key === "alibaba_latest") ?? null;
+  const resolvedRecordCount = Math.max(
+    fullReadonlyBundle?.data.totalProductCount ?? 0,
+    fullReadonlyBundle?.data.scannedItemCount ?? 0,
+    productModule?.recordCount ?? 0,
+    productPageSection?.visibleRowCount ?? 0,
+  );
+
+  if (!productModule && !productPageSection && !productCapability && !fullReadonlyBundle) {
+    return null;
+  }
+
+  const listReadSummary =
+    fullReadonlyBundle?.data.listReadSummary?.trim() ??
+    productPageSection?.summary?.trim() ??
+    "Product list readonly scan completed and key list fields are readable.";
+  const readableFields =
+    Array.isArray(fullReadonlyBundle?.data.readableFields) && fullReadonlyBundle.data.readableFields.length > 0
+      ? fullReadonlyBundle.data.readableFields
+      : ["title", "price", "owner", "updatedAt", "status", "monthlyExposure"];
+  const structuredItems =
+    Array.isArray(fullReadonlyBundle?.data.items) && fullReadonlyBundle.data.items.length > 0
+      ? fullReadonlyBundle.data.items.map((item) => ({
+          itemId: item.itemId ?? null,
+          title: item.title?.trim() || "Untitled product",
+          imageUrl: item.imageUrl?.trim() || null,
+          modelGroup: item.modelGroup?.trim() || null,
+          productType: item.productType?.trim() || null,
+          price: item.price?.trim() || null,
+          owner: item.owner?.trim() || null,
+          updatedAt: item.updatedAt?.trim() || null,
+          status: item.status?.trim() || null,
+          monthlyExposure: item.monthlyExposure?.trim() || null,
+          summary: item.summary?.trim() || "No product summary available.",
+        }))
+      : Array.isArray(productPageSection?.deliverableItems)
+        ? productPageSection.deliverableItems.slice(0, 20).map((item) => ({
+            itemId: null,
+            title: item.title?.trim() || "Untitled product",
+            imageUrl: null,
+            modelGroup: null,
+              productType: null,
+              price: null,
+              owner: null,
+              updatedAt: null,
+              status: null,
+              monthlyExposure: null,
+              summary: item.summary?.trim() || "No product summary available.",
+            }))
+        : [];
+  const statusBuckets = structuredItems.reduce(
+    (accumulator, item) => {
+      const bucket = normalizeProductCenterStatusBucket(item.status);
+      accumulator[bucket] += 1;
+      return accumulator;
+    },
+    {
+      all: resolvedRecordCount > 0 ? resolvedRecordCount : structuredItems.length,
+      onSale: 0,
+      offline: 0,
+      rejected: 0,
+      pending: 0,
+      draft: 0,
+      unknown: 0,
+    },
+  );
+  const owners = [...new Set(structuredItems.map((item) => item.owner).filter((item): item is string => Boolean(item)))].sort((left, right) =>
+    left.localeCompare(right),
+  );
+  const groups = [
+    ...new Set(
+      structuredItems
+        .map((item) => item.modelGroup)
+        .filter((item): item is string => Boolean(item)),
+    ),
+  ].sort((left, right) => left.localeCompare(right));
+  const statuses = [
+    ...new Set(
+      structuredItems
+        .map((item) => item.status)
+        .filter((item): item is string => Boolean(item)),
+    ),
+  ].sort((left, right) => left.localeCompare(right));
+  const businessMeaning =
+    fullReadonlyBundle?.data.businessMeaning?.trim() ||
+    (resolvedRecordCount && resolvedRecordCount > 0
+      ? `商品列表已完成全量只读读取，共识别 ${resolvedRecordCount} 条商品记录。`
+      : "商品列表只读链路可达，但当前还没有稳定汇总出可展示的商品记录。");
+
+  return {
+    generatedAt:
+      fullReadonlyBundle?.data.generatedAt ??
+      inventoryBundle?.data.generatedAt ??
+      multipageReadonlyBundle?.data.generatedAt ??
+      capabilityOverview?.generatedAt ??
+      new Date().toISOString(),
+    moduleName: "Product Center",
+    available: Boolean(productModule || productPageSection || fullReadonlyBundle),
+    currentState: productCapability?.currentState ?? "readonly_inventory_verified",
+    executionEligibility: productCapability?.executionEligibility ?? "readonly_only",
+    verificationStatus: productModule?.verificationStatus ?? (resolvedRecordCount > 0 ? "verified_reachable_with_data" : null),
+    dataState: productModule?.dataState ?? (resolvedRecordCount > 0 ? "enough_records" : null),
+    recordCount: resolvedRecordCount > 0 ? resolvedRecordCount : null,
+    pageCount: fullReadonlyBundle?.data.pageCount ?? null,
+    scannedPageCount: fullReadonlyBundle?.data.scannedPageCount ?? null,
+    listReadSummary,
+    businessMeaning,
+    readableFields,
+    statusBuckets,
+    filterOptions: {
+      owners,
+      groups,
+      statuses,
+    },
+    items: structuredItems,
+    sourcePaths: buildArtifactPathList([
+      inventoryBundle?.path,
+      multipageReadonlyBundle?.path,
+      fullReadonlyBundle?.path,
+      alibabaLatestReport?.path,
+      productCapability?.reportJsonPath,
+      productCapability?.manifestPath,
+    ]),
+  };
+}
 export function getBackofficePanelSummary(config: BrainConfig): BackofficePanelSummary {
   const latestReports = buildLatestReports(config.app.reportsDir);
   const p1UpgradeStatus = buildP1UpgradeStatusSummary(config.app.reportsDir);
@@ -1781,6 +2130,7 @@ export function getBackofficePanelSummary(config: BrainConfig): BackofficePanelS
     latestReports,
     p1UpgradeStatus,
     capabilityOverview,
+    productCenter: buildCustomerProductCenterSummary(config.app.reportsDir, latestReports, capabilityOverview),
     writeSample,
     recentRuns,
     changesSincePrevious: buildChangesSincePreviousSummary(config.app.reportsDir),

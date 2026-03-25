@@ -2928,4 +2928,47 @@ describe("panel backoffice hub", () => {
       rmSync(reportsDir, { recursive: true, force: true });
     }
   });
+  it("prefers full readonly product-center totals over first-page visible rows", () => {
+    const reportsDir = mkdtempSync(path.join(os.tmpdir(), "panel-backoffice-product-center-"));
+
+    try {
+      const fullReadonlyPath = path.join(reportsDir, "alibaba-product-center-full-readonly-latest.json");
+      writeFileSync(
+        fullReadonlyPath,
+        JSON.stringify(
+          {
+            generatedAt: "2026-03-25T12:00:00.000Z",
+            totalProductCount: 360,
+            pageSize: 50,
+            pageCount: 8,
+            scannedPageCount: 8,
+            scannedItemCount: 360,
+            businessMeaning: "商品列表已完成全量只读读取，当前共读取 360 条商品记录。",
+            listReadSummary: "已按每页 50 条执行商品列表全量只读遍历，共扫描 8 页，累计读取 360 条商品记录。",
+            readableFields: ["商品名", "价格", "负责人", "更新时间", "状态", "曝光量"],
+            previewItems: [
+              {
+                title: "Antique Bronzed Sculpture Circle Iron Art Sculpture Home Decoration",
+                summary: "价格 US $305.00 - 395.00 / Piece | 负责人 James wu | 更新时间 2026-03-22 | 状态 审核不通过 | 月曝光量 0",
+              },
+            ],
+          },
+          null,
+          2,
+        ),
+        "utf8",
+      );
+
+      const summary = getBackofficePanelSummary(createConfig(reportsDir));
+
+      expect(summary.productCenter).not.toBeNull();
+      expect(summary.productCenter?.recordCount).toBe(360);
+      expect(summary.productCenter?.pageCount).toBe(8);
+      expect(summary.productCenter?.scannedPageCount).toBe(8);
+      expect(summary.productCenter?.businessMeaning).toContain("360");
+      expect(summary.productCenter?.sourcePaths).toContain(fullReadonlyPath);
+    } finally {
+      rmSync(reportsDir, { recursive: true, force: true });
+    }
+  });
 });
