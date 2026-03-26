@@ -200,6 +200,89 @@ export function renderOperationsProductCenterScript(): string {
         return React.createElement(Tag, { color }, status || "-");
       }
 
+      function escapeProductCenterHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderProductCenterFallback(productCenter, productCapability) {
+        const mountNode = document.getElementById("product-center-react-root");
+        if (!mountNode) return;
+        const items = Array.isArray(productCenter?.items) ? productCenter.items : [];
+        const recordCount = Number(productCenter?.recordCount ?? items.length ?? 0);
+        const summary = escapeProductCenterHtml(productCenter?.businessMeaning || "商品列表已读取，当前展示只读结果。");
+        const verification = escapeProductCenterHtml(productCenter?.verificationStatus || productCenter?.currentState || "readonly_inventory_verified");
+        const eligibility = escapeProductCenterHtml(productCenter?.executionEligibility || "readonly_only");
+        const guardState = escapeProductCenterHtml(productCapability?.currentState || "blocked_concluded");
+        const rows = items
+          .slice(0, 400)
+          .map((item) => {
+            const image = item?.imageUrl
+              ? '<img src="' + escapeProductCenterHtml(item.imageUrl) + '" alt="' + escapeProductCenterHtml(item.title || "product") + '" />'
+              : '<span>暂无图片</span>';
+            return '' +
+              '<tr>' +
+                '<td>' +
+                  '<div class="ops-ant-product-cell">' +
+                    '<div class="ops-ant-thumb">' + image + '</div>' +
+                    '<div>' +
+                      '<div class="ops-ant-product-title">' + escapeProductCenterHtml(item?.title || "-") + '</div>' +
+                      '<div class="ops-ant-product-submeta">ID: ' + escapeProductCenterHtml(item?.itemId || "-") + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</td>' +
+                '<td>' + escapeProductCenterHtml(item?.price || "-") + '</td>' +
+                '<td>' + escapeProductCenterHtml(item?.owner || "-") + '</td>' +
+                '<td>' + escapeProductCenterHtml(item?.updatedAt || "-") + '</td>' +
+                '<td>' + escapeProductCenterHtml(item?.status || "-") + '</td>' +
+                '<td>' + escapeProductCenterHtml(item?.monthlyExposure || "-") + '</td>' +
+              '</tr>';
+          })
+          .join("");
+
+        mountNode.innerHTML =
+          '<div class="ops-ant-product-shell">' +
+            '<div id="product-center-readonly-tip" class="ops-ant-tip" style="padding:12px 14px;">只读模式：当前仅展示商品读取结果，不执行写操作。</div>' +
+            '<div id="product-center-summary-card" class="ops-ant-card" style="padding:16px;">' +
+              '<h4 id="product-center-summary" style="margin:0 0 10px;">' + summary + '</h4>' +
+              '<p id="product-center-status" style="margin:0 0 6px;color:#5d6b82;">读取状态：' + verification + ' / ' + eligibility + '</p>' +
+              '<p id="product-center-reading" style="margin:0;color:#5d6b82;">商品记录：' + String(recordCount) + '，护栏状态：' + guardState + '</p>' +
+            '</div>' +
+            '<div id="product-center-table-card" class="ops-ant-card" style="padding:16px;">' +
+              '<div id="product-center-state-tabs" style="margin-bottom:8px;">状态分桶（简化展示）</div>' +
+              '<div class="ops-ant-toolbar">' +
+                '<div class="ops-ant-filter-row">' +
+                  '<input id="product-center-search" placeholder="搜索商品（只读）" />' +
+                  '<select id="product-center-owner-filter"><option>全部负责人</option></select>' +
+                  '<select id="product-center-group-filter"><option>全部分组</option></select>' +
+                  '<select id="product-center-page-size"><option>每页 20 条</option></select>' +
+                '</div>' +
+                '<div id="product-center-batch-bar" class="ops-ant-batch-row"><span>批量栏（只读占位）</span></div>' +
+                '<div id="product-center-column-toggle">列显示开关（降级模式）</div>' +
+              '</div>' +
+              '<div id="product-center-items" class="ops-ant-main-table" style="margin-top:16px;overflow:auto;">' +
+                '<table style="width:100%;border-collapse:collapse;">' +
+                  '<thead><tr><th style="text-align:left;padding:8px;">商品信息</th><th style="text-align:left;padding:8px;">价格</th><th style="text-align:left;padding:8px;">负责人</th><th style="text-align:left;padding:8px;">更新时间</th><th style="text-align:left;padding:8px;">状态</th><th style="text-align:left;padding:8px;">月曝光量</th></tr></thead>' +
+                  '<tbody>' + (rows || '<tr><td colspan="6" style="padding:12px;">暂无商品数据</td></tr>') + '</tbody>' +
+                '</table>' +
+              '</div>' +
+              '<div id="product-center-pagination" style="margin-top:10px;color:#5d6b82;">分页组件（降级模式）</div>' +
+            '</div>' +
+            '<div id="product-center-drawer-mask" class="hidden"></div>' +
+            '<div id="product-center-drawer" class="hidden"></div>' +
+          '</div>';
+      }
+
+      window.renderProductCenterSummaryV2 = function renderProductCenterSummaryV2(productCenter, productCapability) {
+        window.__productCenter = productCenter;
+        window.__productCapability = productCapability;
+        renderProductCenterFallback(productCenter, productCapability);
+      };
+
       function createProductCenterRenderer(React, ReactDOMClient, antd) {
         const h = React.createElement;
         const {
@@ -238,6 +321,7 @@ export function renderOperationsProductCenterScript(): string {
           "下架",
           "删除",
           "批量修改",
+          "编辑（未开放）",
         ];
 
         function ProductCenterApp(props) {
@@ -628,12 +712,15 @@ export function renderOperationsProductCenterScript(): string {
               window.__pendingProductCenterPayload.productCenter,
               window.__pendingProductCenterPayload.productCapability,
             );
+            window.__pendingProductCenterPayload = null;
           } else {
-            window.renderProductCenterSummaryV2(null, null);
+            window.renderProductCenterSummaryV2(window.__productCenter || null, window.__productCapability || null);
           }
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
-          root.innerHTML = '<div class="empty">Ant Design 商品中心加载失败：' + escapeHtml(message) + '</div>';
+          const payload = window.__pendingProductCenterPayload || { productCenter: window.__productCenter || null, productCapability: window.__productCapability || null };
+          renderProductCenterFallback(payload.productCenter, payload.productCapability);
+          root.insertAdjacentHTML("afterbegin", '<div class="empty" style="margin-bottom:10px;">Ant Design 资源加载失败，已自动切换基础只读表格。原因：' + escapeProductCenterHtml(message) + "</div>");
         }
       })();
 `;

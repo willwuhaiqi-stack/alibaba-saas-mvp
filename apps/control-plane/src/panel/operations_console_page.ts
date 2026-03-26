@@ -117,6 +117,70 @@ export function renderOperationsConsolePage() {
         background: var(--success-soft); color: var(--success); font-weight: 700;
       }
       .report-entry { margin-top: 12px; color: var(--muted); font-size: 13px; }
+      .service-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+      .service-panel { border: 1px solid var(--line); border-radius: 18px; padding: 16px; background: #fff; }
+      .service-panel h4 { margin: 0 0 10px; font-size: 18px; }
+      .service-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+      .service-kpi { background: var(--panel-muted); border-radius: 14px; padding: 12px; }
+      .service-kpi small { display: block; color: var(--muted); margin-bottom: 6px; }
+      .service-kpi strong { font-size: 20px; }
+      .service-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .tag-pill { padding: 6px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 700; }
+      .service-list { display: grid; gap: 12px; }
+      .service-item { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fbfdff; }
+      .service-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .service-item h5 { margin: 0; font-size: 16px; }
+      .service-item-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+      .service-actions { display: grid; gap: 10px; }
+      .service-actions ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+      .service-item { cursor: pointer; transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease; }
+      .service-item:hover { border-color: #bfd3fb; box-shadow: 0 12px 28px rgba(31, 111, 235, 0.08); transform: translateY(-1px); }
+      .service-item.active { border-color: var(--brand); box-shadow: 0 16px 32px rgba(31, 111, 235, 0.12); background: #f8fbff; }
+      .service-item-quickmeta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .service-detail-card {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        background: linear-gradient(180deg, #f9fbff 0%, #ffffff 100%);
+      }
+      .service-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .service-detail-head h5 { margin: 0; font-size: 18px; }
+      .service-detail-summary {
+        margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+        background: #eef5ff; color: #184ea6; line-height: 1.7; font-weight: 700;
+      }
+      .service-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+      .service-detail-field {
+        border: 1px solid #e5ebf5; border-radius: 12px; padding: 10px 12px; background: #fff;
+      }
+      .service-detail-field small { display: block; color: var(--muted); margin-bottom: 4px; }
+      .service-detail-field strong { display: block; font-size: 14px; line-height: 1.6; }
+      .service-detail-message {
+        margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel-muted); color: var(--text); line-height: 1.75;
+      }
+      .service-draft-box {
+        margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff8e8; border: 1px solid #f3deb0;
+      }
+      .service-draft-box strong { display: block; font-size: 14px; margin-bottom: 8px; }
+      .service-draft-box ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.75; }
+      .service-draft-reply {
+        margin-top: 12px; padding: 14px; border-radius: 14px; background: #0f1728; color: #eef4ff; white-space: pre-wrap; line-height: 1.8;
+      }
+      .service-history-list { display: grid; gap: 10px; margin-top: 12px; }
+      .service-history-item {
+        border: 1px solid #e5ebf5; border-radius: 14px; padding: 12px; background: #fff;
+      }
+      .service-history-item strong { display: block; font-size: 14px; margin-bottom: 6px; }
+      .service-history-item .meta { margin-bottom: 8px; }
+      .service-detail-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .service-detail-link {
+        display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px;
+        border-radius: 12px; background: var(--brand); color: #fff; font-weight: 700;
+      }
+      .service-detail-secondary {
+        display: inline-flex; align-items: center; padding: 10px 14px; border-radius: 12px;
+        background: var(--panel-muted); color: var(--text); font-weight: 700;
+      }
       .muted-box, .empty {
         padding: 14px; border-radius: 14px; background: var(--panel-muted); color: var(--muted); line-height: 1.7;
       }
@@ -130,7 +194,7 @@ ${renderOperationsProductCenterStyles()}
       @media (max-width: 1160px) {
         .layout { grid-template-columns: 1fr; }
         .sidebar { position: static; height: auto; }
-        .hero, .grid-3, .report-grid { grid-template-columns: 1fr; }
+        .hero, .grid-3, .report-grid, .service-grid, .service-kpis, .service-item-grid { grid-template-columns: 1fr; }
       }
     </style>
   </head>
@@ -245,6 +309,78 @@ ${renderOperationsProductCenterStyles()}
 
 ${renderOperationsProductCenterSection()}
 
+        <section class="section" id="customer-service">
+          <div class="section-header">
+            <div>
+              <h3>客服中心 / 询盘中心</h3>
+              <p>这里直接展示真实询盘读取结果、老板摘要和建议动作，不需要再切技术调试台。</p>
+            </div>
+          </div>
+          <div class="service-grid">
+            <article class="service-panel">
+              <h4 id="inquiry-center-title">正在加载询盘中心...</h4>
+              <div id="inquiry-center-summary" class="result-meaning">等待读取最新询盘结论。</div>
+              <div id="inquiry-center-kpis" class="service-kpis">
+                <div class="service-kpi"><small>可见询盘</small><strong id="inquiry-center-count">-</strong></div>
+                <div class="service-kpi"><small>只读状态</small><strong id="inquiry-center-state">-</strong></div>
+                <div class="service-kpi"><small>执行边界</small><strong id="inquiry-center-eligibility">-</strong></div>
+                <div class="service-kpi"><small>AI 摘要</small><strong id="inquiry-center-ollama-state">-</strong></div>
+              </div>
+              <div id="inquiry-center-tags" class="service-tags"></div>
+              <div id="inquiry-center-list" class="service-list">
+                <div class="empty">等待载入询盘列表。</div>
+              </div>
+            </article>
+            <article class="service-panel service-actions">
+              <div class="service-detail-card">
+                <div class="service-detail-head">
+                  <div>
+                    <h4>询盘详情</h4>
+                    <div id="inquiry-center-detail-title" class="meta">点击左侧询盘，查看完整信息。</div>
+                  </div>
+                  <span id="inquiry-center-detail-status" class="badge warn">待选择</span>
+                </div>
+                <div id="inquiry-center-detail-summary" class="service-detail-summary">当前还没有选中询盘。</div>
+                <div id="inquiry-center-detail-grid" class="service-detail-grid"></div>
+                <div id="inquiry-center-detail-message" class="service-detail-message">详情消息将显示在这里。</div>
+                <div id="inquiry-center-draft-risk" class="service-draft-box">
+                  <strong>风险点</strong>
+                  <div>等待本地草稿分析。</div>
+                </div>
+                <div id="inquiry-center-draft-reply" class="service-draft-reply">等待建议回复草稿。</div>
+                <div id="inquiry-center-draft-checklist" class="service-draft-box">
+                  <strong>人工确认清单</strong>
+                  <div>发送前必须人工确认，不自动发送。</div>
+                </div>
+                <div id="inquiry-center-history" class="service-draft-box">
+                  <strong>历史沟通记录</strong>
+                  <div>等待读取历史沟通详情。</div>
+                </div>
+                <div class="service-detail-actions">
+                  <a id="inquiry-center-detail-open" class="service-detail-link" href="#" target="_blank" rel="noreferrer">打开原始详情</a>
+                  <span id="inquiry-center-detail-note" class="service-detail-secondary">只读查看，不执行写操作</span>
+                </div>
+              </div>
+              <div>
+                <h4>老板摘要</h4>
+                <div id="inquiry-center-ollama-summary" class="muted-box">等待本地模型摘要。</div>
+              </div>
+              <div>
+                <h4>优先跟进</h4>
+                <div id="inquiry-center-priority" class="muted-box">等待优先级结果。</div>
+              </div>
+              <div>
+                <h4>建议动作</h4>
+                <div id="inquiry-center-actions" class="muted-box">等待行动建议。</div>
+              </div>
+              <details>
+                <summary>查看询盘证据路径</summary>
+                <pre id="inquiry-center-sources">等待载入...</pre>
+              </details>
+            </article>
+          </div>
+        </section>
+
         <section class="section" id="developing-modules">
           <div class="section-header">
             <div>
@@ -352,7 +488,7 @@ ${renderOperationsProductCenterSection()}
               '<div class="result-meaning">' + escapeHtml(productCenter.businessMeaning || "商品列表已完成只读读取。") + '</div>' +
               '<div class="report-entry">当前状态：' + escapeHtml(productCenter.currentState || "readonly_inventory_verified") + '</div>' +
               '<div class="report-entry">读取状态：' + escapeHtml(productCenter.verificationStatus || "verified_reachable_with_data") + '</div>' +
-              '<div class="report-entry">商品记录：' + escapeHtml(productCount || productCenter.recordCount ?? "n/a") + '</div>' +
+              '<div class="report-entry">商品记录：' + escapeHtml(productCenter.recordCount ?? "n/a") + '</div>' +
             '</article>'
           : "";
         modules.innerHTML = capabilityCards + productCard;
@@ -391,6 +527,195 @@ ${renderOperationsProductCenterSection()}
         return capabilities.find((item) => item.capabilityId === "alibaba.product_management.single_product_status_toggle") || null;
       }
 
+      function renderInquiryDetail(inquiryCenter, index) {
+        const detailTitle = document.getElementById("inquiry-center-detail-title");
+        const detailStatus = document.getElementById("inquiry-center-detail-status");
+        const detailSummary = document.getElementById("inquiry-center-detail-summary");
+        const detailGrid = document.getElementById("inquiry-center-detail-grid");
+        const detailMessage = document.getElementById("inquiry-center-detail-message");
+        const draftRisk = document.getElementById("inquiry-center-draft-risk");
+        const draftReply = document.getElementById("inquiry-center-draft-reply");
+        const draftChecklist = document.getElementById("inquiry-center-draft-checklist");
+        const historyBox = document.getElementById("inquiry-center-history");
+        const detailOpen = document.getElementById("inquiry-center-detail-open");
+        const detailNote = document.getElementById("inquiry-center-detail-note");
+        const list = document.getElementById("inquiry-center-list");
+        const items = Array.isArray(inquiryCenter?.items) ? inquiryCenter.items : [];
+        const normalizedIndex = Number.isInteger(index) && index >= 0 && index < items.length ? index : 0;
+        const item = items[normalizedIndex] || null;
+
+        Array.from(list.querySelectorAll(".service-item")).forEach((node, nodeIndex) => {
+          node.classList.toggle("active", nodeIndex === normalizedIndex);
+        });
+
+        if (!item) {
+          detailTitle.textContent = "点击左侧询盘，查看完整信息。";
+          detailStatus.textContent = "待选择";
+          detailSummary.textContent = "当前还没有选中询盘。";
+          detailGrid.innerHTML = "";
+          detailMessage.textContent = "详情消息将显示在这里。";
+          draftRisk.innerHTML = "<strong>风险点</strong><div>等待本地草稿分析。</div>";
+          draftReply.textContent = "等待建议回复草稿。";
+          draftChecklist.innerHTML = "<strong>人工确认清单</strong><div>发送前必须人工确认，不自动发送。</div>";
+          historyBox.innerHTML = "<strong>历史沟通记录</strong><div>等待读取历史沟通详情。</div>";
+          detailOpen.setAttribute("href", "#");
+          detailOpen.style.pointerEvents = "none";
+          detailOpen.style.opacity = "0.5";
+          detailNote.textContent = "只读查看，不执行写操作";
+          return;
+        }
+
+        const detail = item.detail || null;
+        const replyDraft = item.replyDraft || null;
+        detailTitle.textContent = (item.inquiryNumber ? "询价单号 " + item.inquiryNumber + " / " : "") + (item.title || "Untitled inquiry");
+        detailStatus.textContent = item.status || "待处理";
+        detailSummary.textContent = (detail && detail.summary) || item.summary || "该询盘已完成只读读取。";
+        detailGrid.innerHTML = [
+          { label: "买家", value: item.buyer || detail?.buyerName || "-" },
+          { label: "国家/地区", value: item.buyerCountry || detail?.buyerRegion || "-" },
+          { label: "负责人", value: item.owner || detail?.customerOwner || "-" },
+          { label: "分类", value: item.category || "-" },
+          { label: "更新时间", value: item.updatedAt || item.time || "-" },
+          { label: "创建时间", value: item.createdAt || "-" },
+          { label: "分配状态", value: item.assignment || "-" },
+          { label: "邮箱", value: detail?.buyerEmail || "-" },
+          { label: "公司", value: detail?.buyerCompany || "-" },
+          { label: "注册时间", value: detail?.buyerRegisteredAt || "-" },
+          { label: "询盘产品", value: detail?.inquiryProductTitle || item.title || "-" },
+          { label: "需求数量", value: detail?.inquiryQuantity || "-" },
+        ].map((field) =>
+          '<div class="service-detail-field"><small>' + escapeHtml(field.label) + '</small><strong>' + escapeHtml(field.value) + '</strong></div>'
+        ).join("");
+        detailMessage.textContent = detail?.messagePreview || detail?.bodyPreview || item.summary || "当前没有额外详情消息。";
+        draftRisk.innerHTML = replyDraft && Array.isArray(replyDraft.riskPoints) && replyDraft.riskPoints.length > 0
+          ? "<strong>风险点</strong><ul>" + replyDraft.riskPoints.map((entry) => "<li>" + escapeHtml(entry) + "</li>").join("") + "</ul>"
+          : "<strong>风险点</strong><div>当前未识别出额外风险点，但发送前仍需人工确认价格、运费和交期。</div>";
+        draftReply.textContent = replyDraft?.suggestedReply || "当前还没有生成建议回复草稿。";
+        draftChecklist.innerHTML = replyDraft && Array.isArray(replyDraft.confirmationChecklist) && replyDraft.confirmationChecklist.length > 0
+          ? "<strong>人工确认清单</strong><ul>" + replyDraft.confirmationChecklist.map((entry) => "<li>" + escapeHtml(entry) + "</li>").join("") + "</ul>"
+          : "<strong>人工确认清单</strong><div>发送前截图、发送后回执、目标询盘号确认，当前都必须人工兜底。</div>";
+        historyBox.innerHTML = detail && Array.isArray(detail.historyMessages) && detail.historyMessages.length > 0
+          ? "<strong>历史沟通记录</strong>" +
+            '<div class="meta">' + escapeHtml(detail.historySummary || detail.historyNotice || "已读取历史沟通。") + "</div>" +
+            '<div class="service-history-list">' +
+            detail.historyMessages.map((entry) =>
+              '<div class="service-history-item">' +
+                '<strong>' + escapeHtml((entry.direction === "buyer" ? "买家" : entry.direction === "seller" ? "卖家" : "系统") + (entry.sender ? " / " + entry.sender : "")) + '</strong>' +
+                '<div class="meta">' + escapeHtml([entry.sentAt || "-", entry.readState || null].filter(Boolean).join(" / ")) + '</div>' +
+                '<div>' + escapeHtml(entry.content) + '</div>' +
+              '</div>'
+            ).join("") +
+            "</div>"
+          : "<strong>历史沟通记录</strong><div>当前未读取到历史沟通详情。</div>";
+
+        const detailUrl = item.detailUrl || item.href || detail?.inquiryProductUrl || "#";
+        detailOpen.setAttribute("href", detailUrl);
+        detailOpen.style.pointerEvents = detailUrl && detailUrl !== "#" ? "auto" : "none";
+        detailOpen.style.opacity = detailUrl && detailUrl !== "#" ? "1" : "0.5";
+        detailNote.textContent = replyDraft?.requiresHumanConfirmation !== false
+          ? "当前只生成建议回复草稿，必须人工确认后才能进入发送链"
+          : item.hasReplied ? "该询盘已存在回复记录，当前仍保持只读查看" : "当前仅查看详情，不执行回复或写操作";
+      }
+
+      function bindInquiryDetailEvents(inquiryCenter) {
+        const list = document.getElementById("inquiry-center-list");
+        Array.from(list.querySelectorAll("[data-inquiry-index]")).forEach((node) => {
+          node.addEventListener("click", () => {
+            const index = Number(node.getAttribute("data-inquiry-index"));
+            renderInquiryDetail(inquiryCenter, Number.isFinite(index) ? index : 0);
+          });
+        });
+      }
+
+      function renderInquiryCenter(inquiryCenter) {
+        const title = document.getElementById("inquiry-center-title");
+        const summary = document.getElementById("inquiry-center-summary");
+        const count = document.getElementById("inquiry-center-count");
+        const state = document.getElementById("inquiry-center-state");
+        const eligibility = document.getElementById("inquiry-center-eligibility");
+        const ollamaState = document.getElementById("inquiry-center-ollama-state");
+        const tags = document.getElementById("inquiry-center-tags");
+        const list = document.getElementById("inquiry-center-list");
+        const ollamaSummary = document.getElementById("inquiry-center-ollama-summary");
+        const priority = document.getElementById("inquiry-center-priority");
+        const actions = document.getElementById("inquiry-center-actions");
+        const sources = document.getElementById("inquiry-center-sources");
+
+        if (!inquiryCenter || !inquiryCenter.available) {
+          title.textContent = "客服中心当前暂无可展示询盘";
+          summary.textContent = "询盘页尚未产出最新只读读取结果。";
+          count.textContent = "0";
+          state.textContent = "-";
+          eligibility.textContent = "readonly_only";
+          ollamaState.textContent = "未运行";
+          tags.innerHTML = "";
+          list.innerHTML = '<div class="empty">当前还没有询盘列表结果。</div>';
+          ollamaSummary.textContent = "本地模型摘要暂未生成。";
+          priority.textContent = "暂无优先级信息。";
+          actions.textContent = "暂无建议动作。";
+          sources.textContent = "暂无证据路径。";
+          renderInquiryDetail(null, 0);
+          return;
+        }
+
+        title.textContent = "客服中心已读取真实询盘";
+        summary.textContent = inquiryCenter.businessMeaning || "询盘列表已完成只读读取。";
+        count.textContent = String(inquiryCenter.recordCount ?? 0);
+        state.textContent = inquiryCenter.currentState || "-";
+        eligibility.textContent = inquiryCenter.executionEligibility || "readonly_only";
+        ollamaState.textContent = inquiryCenter.draftReplyCount > 0
+          ? "草稿 " + String(inquiryCenter.draftReplyCount) + " 条"
+          : inquiryCenter.ollamaSummary ? "已生成" : "未生成";
+        tags.innerHTML = [
+          inquiryCenter.listReadSummary ? '<span class="tag-pill">' + escapeHtml(inquiryCenter.listReadSummary) + '</span>' : "",
+          inquiryCenter.draftReplyCount > 0 ? '<span class="tag-pill">待人工确认 ' + String(inquiryCenter.draftReplyCount) + ' 条</span>' : "",
+          (inquiryCenter.priorityBuckets?.urgent?.length ?? 0) > 0 ? '<span class="tag-pill">紧急跟进 ' + String(inquiryCenter.priorityBuckets.urgent.length) + '</span>' : "",
+          (inquiryCenter.priorityBuckets?.followUp?.length ?? 0) > 0 ? '<span class="tag-pill">待跟进 ' + String(inquiryCenter.priorityBuckets.followUp.length) + '</span>' : "",
+        ].filter(Boolean).join("");
+        list.innerHTML = Array.isArray(inquiryCenter.items) && inquiryCenter.items.length > 0
+          ? inquiryCenter.items.slice(0, 20).map((item, index) =>
+              '<article class="service-item" data-inquiry-index="' + String(index) + '">' +
+                '<div class="service-item-top">' +
+                  '<div><h5>' + escapeHtml(item.title || "Untitled inquiry") + '</h5><div class="meta">' + escapeHtml(item.summary || "No inquiry summary available.") + '</div></div>' +
+                  '<span class="badge success">' + escapeHtml(item.replyDraft ? "待确认草稿" : (item.status || "待处理")) + '</span>' +
+                '</div>' +
+                '<div class="service-item-quickmeta">' +
+                  (item.inquiryNumber ? '<span class="tag-pill">询价单号 ' + escapeHtml(item.inquiryNumber) + '</span>' : '') +
+                  (item.buyerCountry ? '<span class="tag-pill">' + escapeHtml(item.buyerCountry) + '</span>' : '') +
+                  (item.category ? '<span class="tag-pill">' + escapeHtml(item.category) + '</span>' : '') +
+                  (item.updatedAt ? '<span class="tag-pill">更新 ' + escapeHtml(item.updatedAt) + '</span>' : '') +
+                '</div>' +
+                '<div class="service-item-grid">' +
+                  '<div>买家：' + escapeHtml(item.buyer || "-") + '</div>' +
+                  '<div>负责人：' + escapeHtml(item.owner || "-") + '</div>' +
+                  '<div>分类：' + escapeHtml(item.category || item.stageOrAmount || "-") + '</div>' +
+                  '<div>时间：' + escapeHtml(item.updatedAt || item.time || "-") + '</div>' +
+                '</div>' +
+              '</article>'
+            ).join("")
+          : '<div class="empty">当前可达，但没有可展示的询盘记录。</div>';
+        ollamaSummary.textContent = inquiryCenter.ollamaSummary || inquiryCenter.businessMeaning || "本地模型摘要暂未生成。";
+        priority.innerHTML = [
+          (inquiryCenter.priorityBuckets?.urgent?.length ?? 0) > 0 ? '紧急：' + escapeHtml(inquiryCenter.priorityBuckets.urgent.join(" | ")) : "",
+          (inquiryCenter.priorityBuckets?.followUp?.length ?? 0) > 0 ? '待跟进：' + escapeHtml(inquiryCenter.priorityBuckets.followUp.join(" | ")) : "",
+          (inquiryCenter.priorityBuckets?.lowSignal?.length ?? 0) > 0 ? '低信号：' + escapeHtml(inquiryCenter.priorityBuckets.lowSignal.join(" | ")) : "",
+        ].filter(Boolean).join("<br/>") || "当前没有额外优先级分桶。";
+        actions.innerHTML = Array.isArray(inquiryCenter.suggestedActions) && inquiryCenter.suggestedActions.length > 0
+          ? "<ul>" + inquiryCenter.suggestedActions.map((item) => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>"
+          : "当前没有额外建议动作。";
+        sources.textContent = Array.isArray(inquiryCenter.sourcePaths) ? inquiryCenter.sourcePaths.join("\\n") : "暂无证据路径。";
+        bindInquiryDetailEvents(inquiryCenter);
+        renderInquiryDetail(inquiryCenter, 0);
+      }
+
+      function renderProductCenterSafely(productCenter, productCapability) {
+        if (typeof window.renderProductCenterSummaryV2 === "function") {
+          window.renderProductCenterSummaryV2(productCenter, productCapability);
+          return;
+        }
+        window.__pendingProductCenterPayload = { productCenter, productCapability };
+      }
+
       async function loadSummary() {
         const raw = document.getElementById("store-report-raw");
         try {
@@ -404,6 +729,7 @@ ${renderOperationsProductCenterSection()}
           const capabilityOverview = data.capabilityOverview || {};
           const capabilities = Array.isArray(capabilityOverview.capabilities) ? capabilityOverview.capabilities : [];
           const productCenter = data.productCenter || null;
+          const inquiryCenter = data.inquiryCenter || null;
           const deliveryStatus = document.getElementById("delivery-status");
           const supportedCount = document.getElementById("supported-capability-count");
           const customerName = document.getElementById("customer-name");
@@ -418,8 +744,9 @@ ${renderOperationsProductCenterSection()}
           renderStoreReport(capabilities, productCenter, capabilityOverview.generatedAt || data.generatedAt || "");
           renderCapabilities(capabilities);
           renderRecentResults(capabilities);
+          renderInquiryCenter(inquiryCenter);
           const productCapability = renderProductCenter(capabilities);
-          renderProductCenterSummaryV2(productCenter, productCapability);
+          renderProductCenterSafely(productCenter, productCapability);
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           document.getElementById("store-report-title").textContent = "店铺报告加载失败";
@@ -428,7 +755,8 @@ ${renderOperationsProductCenterSection()}
           document.getElementById("capability-cards").innerHTML = '<div class="empty">加载失败：' + escapeHtml(message) + '</div>';
           document.getElementById("recent-result-cards").innerHTML = '<div class="empty">加载失败：' + escapeHtml(message) + '</div>';
           document.getElementById("store-report-raw").textContent = message;
-          renderProductCenterSummaryV2(null, null);
+          renderInquiryCenter(null);
+          renderProductCenterSafely(null, null);
         }
       }
 

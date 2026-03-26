@@ -283,6 +283,7 @@ export interface BackofficePanelSummary {
   p1UpgradeStatus: BackofficeP1UpgradeStatusSummary | null;
   capabilityOverview: BackofficeCapabilityOverviewSummary | null;
   productCenter: BackofficeCustomerProductCenterSummary | null;
+  inquiryCenter: BackofficeCustomerInquiryCenterSummary | null;
   writeSample: BackofficeWriteSampleSummary;
   recentRuns: BackofficeRecentRunEntry[];
   changesSincePrevious: BackofficeChangesSincePreviousSummary | null;
@@ -330,6 +331,92 @@ export interface BackofficeCustomerProductCenterSummary {
     status: string | null;
     monthlyExposure: string | null;
     summary: string;
+  }>;
+  sourcePaths: string[];
+}
+
+export interface BackofficeCustomerInquiryCenterSummary {
+  generatedAt: string;
+  moduleName: string;
+  available: boolean;
+  currentState: string;
+  executionEligibility: string;
+  verificationStatus: string | null;
+  dataState: string | null;
+  recordCount: number | null;
+  pageCount: number | null;
+  scannedPageCount: number;
+  pageSize: number | null;
+  listReadSummary: string;
+  businessMeaning: string;
+  ollamaSummary: string | null;
+  topInsights: string[];
+  suggestedActions: string[];
+  draftReplyCount: number;
+  priorityBuckets: {
+    urgent: string[];
+    followUp: string[];
+    lowSignal: string[];
+    unknown: string[];
+  };
+  columnHeaders: string[];
+  items: Array<{
+    inquiryId: string | null;
+    inquiryNumber: string | null;
+    updatedAt: string | null;
+    createdAt: string | null;
+    assignment: string | null;
+    title: string;
+    titleTag: string | null;
+    productImageUrl: string | null;
+    buyer: string | null;
+    buyerCountry: string | null;
+    buyerCountryCode: string | null;
+    status: string | null;
+    time: string | null;
+    owner: string | null;
+    category: string | null;
+    stageOrAmount: string | null;
+    href: string | null;
+    detailUrl: string | null;
+    hasReplied: boolean;
+    summary: string;
+    replyDraft: {
+      inquiryNumber: string | null;
+      buyer: string | null;
+      buyerCountry: string | null;
+      subject: string | null;
+      riskPoints: string[];
+      suggestedReply: string;
+      recommendedTone: string;
+      missingInformation: string[];
+      requiresHumanConfirmation: boolean;
+      confirmationChecklist: string[];
+    } | null;
+    detail: {
+      subject: string | null;
+      buyerName: string | null;
+      buyerRegion: string | null;
+      buyerEmail: string | null;
+      buyerCompany: string | null;
+      buyerRegisteredAt: string | null;
+      customerOwner: string | null;
+      inquiryProductTitle: string | null;
+      inquiryProductUrl: string | null;
+      inquiryQuantity: string | null;
+      messagePreview: string | null;
+      bodyPreview: string;
+      historySummary: string | null;
+      historyNotice: string | null;
+      historyMessages: Array<{
+        direction: "buyer" | "seller" | "system";
+        sender: string | null;
+        sentAt: string | null;
+        readState: string | null;
+        content: string;
+      }>;
+      summary: string;
+    } | null;
   }>;
   sourcePaths: string[];
 }
@@ -468,6 +555,107 @@ interface AlibabaProductCenterFullReadonlyReport {
   readableFields: string[];
   previewItems?: AlibabaProductCenterFullReadonlyItem[];
   items?: AlibabaProductCenterFullReadonlyItem[];
+}
+
+interface AlibabaInquiryReadonlyItem {
+  inquiryId?: string | null;
+  inquiryNumber?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+  assignment?: string | null;
+  title: string;
+  titleTag?: string | null;
+  productImageUrl?: string | null;
+  buyer?: string | null;
+  buyerCountry?: string | null;
+  buyerCountryCode?: string | null;
+  status?: string | null;
+  time?: string | null;
+  owner?: string | null;
+  category?: string | null;
+  stageOrAmount?: string | null;
+  href?: string | null;
+  detailUrl?: string | null;
+  hasReplied?: boolean;
+  summary: string;
+  replyDraft?: {
+    inquiryNumber?: string | null;
+    buyer?: string | null;
+    buyerCountry?: string | null;
+    subject?: string | null;
+    riskPoints?: string[];
+    suggestedReply?: string | null;
+    recommendedTone?: string | null;
+    missingInformation?: string[];
+    requiresHumanConfirmation?: boolean;
+    confirmationChecklist?: string[];
+  } | null;
+  detail?: {
+    subject?: string | null;
+    buyerName?: string | null;
+    buyerRegion?: string | null;
+    buyerEmail?: string | null;
+    buyerCompany?: string | null;
+    buyerRegisteredAt?: string | null;
+    customerOwner?: string | null;
+    inquiryProductTitle?: string | null;
+    inquiryProductUrl?: string | null;
+    inquiryQuantity?: string | null;
+    messagePreview?: string | null;
+    bodyPreview?: string | null;
+    historySummary?: string | null;
+    historyNotice?: string | null;
+    historyMessages?: Array<{
+      direction?: "buyer" | "seller" | "system";
+      sender?: string | null;
+      sentAt?: string | null;
+      readState?: string | null;
+      content?: string | null;
+    }>;
+    summary?: string | null;
+  } | null;
+}
+
+interface AlibabaInquiryCaptureWithOllamaReport {
+  generatedAt: string;
+  finalUrl: string;
+  totalResultCount: number | null;
+  pageCount?: number | null;
+  scannedPageCount?: number;
+  pageSize?: number | null;
+  visibleRowCount: number;
+  columnHeaders: string[];
+  businessMeaning: string;
+  listReadSummary: string;
+  items?: AlibabaInquiryReadonlyItem[];
+  previewItems?: AlibabaInquiryReadonlyItem[];
+  screenshotPath?: string | null;
+  snapshotPath?: string | null;
+  replyDrafts?: Array<{
+    inquiryNumber?: string | null;
+    buyer?: string | null;
+    buyerCountry?: string | null;
+    subject?: string | null;
+    riskPoints?: string[];
+    suggestedReply?: string;
+    recommendedTone?: string | null;
+    missingInformation?: string[];
+    requiresHumanConfirmation?: boolean;
+    confirmationChecklist?: string[];
+  }>;
+  ollama?: {
+    model?: string;
+    summary?: string;
+    businessMeaning?: string;
+    topInsights?: string[];
+    suggestedActions?: string[];
+    priorityBuckets?: {
+      urgent?: string[];
+      followUp?: string[];
+      lowSignal?: string[];
+      unknown?: string[];
+    };
+  } | null;
 }
 
 function normalizeProductCenterStatusBucket(status: string | null | undefined):
@@ -845,6 +1033,32 @@ function readLatestProductCenterFullReadonlyReport(
       };
     })
     .filter((item): item is { path: string; data: AlibabaProductCenterFullReadonlyReport; score: number } => Boolean(item))
+    .sort((left, right) => right.score - left.score || right.data.generatedAt.localeCompare(left.data.generatedAt));
+  const best = candidates[0];
+  if (!best) {
+    return null;
+  }
+  return { path: best.path, data: best.data };
+}
+
+function readLatestInquiryCaptureWithOllamaReport(
+  reportsDir: string,
+): { path: string; data: AlibabaInquiryCaptureWithOllamaReport } | null {
+  const candidates = readdirSync(reportsDir)
+    .filter((name) => /^alibaba-inquiry-capture-with-ollama-(latest|\d+)\.json$/i.test(name))
+    .map((name) => path.join(reportsDir, name))
+    .map((filePath) => {
+      const data = tryReadJsonFile<AlibabaInquiryCaptureWithOllamaReport>(filePath);
+      if (!data) {
+        return null;
+      }
+      return {
+        path: filePath,
+        data,
+        score: (data.visibleRowCount ?? 0) * 1000 + (data.totalResultCount ?? 0),
+      };
+    })
+    .filter((item): item is { path: string; data: AlibabaInquiryCaptureWithOllamaReport; score: number } => Boolean(item))
     .sort((left, right) => right.score - left.score || right.data.generatedAt.localeCompare(left.data.generatedAt));
   const best = candidates[0];
   if (!best) {
@@ -2118,6 +2332,174 @@ function buildCustomerProductCenterSummary(
     ]),
   };
 }
+
+function buildCustomerInquiryCenterSummary(
+  reportsDir: string,
+  latestReports: BackofficeLatestReportCard[],
+  capabilityOverview: BackofficeCapabilityOverviewSummary | null,
+): BackofficeCustomerInquiryCenterSummary | null {
+  const inquiryBundle = readLatestInquiryCaptureWithOllamaReport(reportsDir);
+  const inquiryCapability =
+    capabilityOverview?.capabilities.find((item) => item.capabilityId === "alibaba.inquiry_communication.list_state_monitor") ?? null;
+  const alibabaLatestReport = latestReports.find((item) => item.key === "alibaba_latest") ?? null;
+
+  if (!inquiryBundle && !inquiryCapability) {
+    return null;
+  }
+
+  const items =
+    Array.isArray(inquiryBundle?.data.items) && inquiryBundle.data.items.length > 0
+      ? inquiryBundle.data.items.map((item) => ({
+          inquiryId: item.inquiryId?.trim() || null,
+          inquiryNumber: item.inquiryNumber?.trim() || null,
+          updatedAt: item.updatedAt?.trim() || null,
+          createdAt: item.createdAt?.trim() || null,
+          assignment: item.assignment?.trim() || null,
+          title: item.title?.trim() || "Untitled inquiry",
+          titleTag: item.titleTag?.trim() || null,
+          productImageUrl: item.productImageUrl?.trim() || null,
+          buyer: item.buyer?.trim() || null,
+          buyerCountry: item.buyerCountry?.trim() || null,
+          buyerCountryCode: item.buyerCountryCode?.trim() || null,
+          status: item.status?.trim() || null,
+          time: item.time?.trim() || item.updatedAt?.trim() || item.createdAt?.trim() || null,
+          owner: item.owner?.trim() || null,
+          category: item.category?.trim() || null,
+          stageOrAmount: item.stageOrAmount?.trim() || item.category?.trim() || null,
+          href: item.detailUrl?.trim() || item.href?.trim() || null,
+          detailUrl: item.detailUrl?.trim() || item.href?.trim() || null,
+          hasReplied: Boolean(item.hasReplied),
+          summary: item.summary?.trim() || "No inquiry summary available.",
+          replyDraft: item.replyDraft
+            ? {
+                inquiryNumber: item.replyDraft.inquiryNumber?.trim() || null,
+                buyer: item.replyDraft.buyer?.trim() || null,
+                buyerCountry: item.replyDraft.buyerCountry?.trim() || null,
+                subject: item.replyDraft.subject?.trim() || null,
+                riskPoints: Array.isArray(item.replyDraft.riskPoints)
+                  ? item.replyDraft.riskPoints.map((entry) => entry.trim()).filter(Boolean)
+                  : [],
+                suggestedReply: item.replyDraft.suggestedReply?.trim() || "",
+                recommendedTone: item.replyDraft.recommendedTone?.trim() || "professional_reassuring",
+                missingInformation: Array.isArray(item.replyDraft.missingInformation)
+                  ? item.replyDraft.missingInformation.map((entry) => entry.trim()).filter(Boolean)
+                  : [],
+                requiresHumanConfirmation: item.replyDraft.requiresHumanConfirmation !== false,
+                confirmationChecklist: Array.isArray(item.replyDraft.confirmationChecklist)
+                  ? item.replyDraft.confirmationChecklist.map((entry) => entry.trim()).filter(Boolean)
+                  : [],
+              }
+            : null,
+          detail: item.detail
+            ? {
+                subject: item.detail.subject?.trim() || null,
+                buyerName: item.detail.buyerName?.trim() || null,
+                buyerRegion: item.detail.buyerRegion?.trim() || null,
+                buyerEmail: item.detail.buyerEmail?.trim() || null,
+                buyerCompany: item.detail.buyerCompany?.trim() || null,
+                buyerRegisteredAt: item.detail.buyerRegisteredAt?.trim() || null,
+                customerOwner: item.detail.customerOwner?.trim() || null,
+                inquiryProductTitle: item.detail.inquiryProductTitle?.trim() || null,
+                inquiryProductUrl: item.detail.inquiryProductUrl?.trim() || null,
+                inquiryQuantity: item.detail.inquiryQuantity?.trim() || null,
+                messagePreview: item.detail.messagePreview?.trim() || null,
+                bodyPreview: item.detail.bodyPreview?.trim() || "",
+                historySummary: item.detail.historySummary?.trim() || null,
+                historyNotice: item.detail.historyNotice?.trim() || null,
+                historyMessages: Array.isArray(item.detail.historyMessages)
+                  ? item.detail.historyMessages
+                      .map((entry) => ({
+                        direction:
+                          entry.direction === "buyer"
+                            ? ("buyer" as const)
+                            : entry.direction === "seller"
+                              ? ("seller" as const)
+                              : ("system" as const),
+                        sender: entry.sender?.trim() || null,
+                        sentAt: entry.sentAt?.trim() || null,
+                        readState: entry.readState?.trim() || null,
+                        content: entry.content?.trim() || "",
+                      }))
+                      .filter((entry) => entry.content.length > 0)
+                  : [],
+                summary: item.detail.summary?.trim() || "No inquiry detail summary available.",
+              }
+            : null,
+        }))
+      : [];
+  const recordCount =
+    inquiryBundle?.data.totalResultCount ??
+    inquiryBundle?.data.visibleRowCount ??
+    inquiryCapability?.stateEvidence.recordCount ??
+    items.length;
+  const listReadSummary =
+    inquiryBundle?.data.listReadSummary?.trim() ||
+    (recordCount && recordCount > 0
+      ? `询盘列表已完成只读读取，当前抓到 ${recordCount} 条询盘记录。`
+      : "询盘页面可达，但当前还没有可展示的询盘记录。");
+  const businessMeaning =
+    inquiryBundle?.data.businessMeaning?.trim() ||
+    inquiryBundle?.data.ollama?.businessMeaning?.trim() ||
+    (recordCount && recordCount > 0
+      ? `询盘中心已读到 ${recordCount} 条真实询盘，可继续做跟进分析。`
+      : "询盘页面可达，但当前没有询盘数据，不是技术失败。");
+
+  return {
+    generatedAt: inquiryBundle?.data.generatedAt ?? capabilityOverview?.generatedAt ?? new Date().toISOString(),
+    moduleName: "Inquiry Center",
+    available: Boolean(inquiryBundle || inquiryCapability),
+    currentState: inquiryCapability?.currentState ?? (recordCount && recordCount > 0 ? "list_state_verified" : "verified_reachable_but_empty"),
+    executionEligibility: inquiryCapability?.executionEligibility ?? "readonly_only",
+    verificationStatus:
+      inquiryCapability?.monitoringState ??
+      (recordCount && recordCount > 0 ? "verified_reachable_with_data" : "verified_reachable_but_empty"),
+    dataState:
+      inquiryCapability?.stateEvidence.surfaceState ??
+      (recordCount && recordCount > 0 ? "enough_records" : "empty"),
+    recordCount: recordCount ?? null,
+    pageCount: inquiryBundle?.data.pageCount ?? (recordCount && items.length ? Math.max(1, Math.ceil(recordCount / items.length)) : null),
+    scannedPageCount: inquiryBundle?.data.scannedPageCount ?? 1,
+    pageSize: inquiryBundle?.data.pageSize ?? (items.length > 0 ? items.length : null),
+    listReadSummary,
+    businessMeaning,
+    ollamaSummary: inquiryBundle?.data.ollama?.summary?.trim() || null,
+    topInsights: Array.isArray(inquiryBundle?.data.ollama?.topInsights)
+      ? inquiryBundle.data.ollama.topInsights.map((item) => item.trim()).filter(Boolean)
+      : [],
+    suggestedActions: Array.isArray(inquiryBundle?.data.ollama?.suggestedActions)
+      ? inquiryBundle.data.ollama.suggestedActions.map((item) => item.trim()).filter(Boolean)
+      : [],
+    draftReplyCount: items.filter((item) => item.replyDraft && item.replyDraft.suggestedReply).length,
+    priorityBuckets: {
+      urgent: Array.isArray(inquiryBundle?.data.ollama?.priorityBuckets?.urgent)
+        ? inquiryBundle.data.ollama.priorityBuckets.urgent.map((item) => item.trim()).filter(Boolean)
+        : [],
+      followUp: Array.isArray(inquiryBundle?.data.ollama?.priorityBuckets?.followUp)
+        ? inquiryBundle.data.ollama.priorityBuckets.followUp.map((item) => item.trim()).filter(Boolean)
+        : [],
+      lowSignal: Array.isArray(inquiryBundle?.data.ollama?.priorityBuckets?.lowSignal)
+        ? inquiryBundle.data.ollama.priorityBuckets.lowSignal.map((item) => item.trim()).filter(Boolean)
+        : [],
+      unknown: Array.isArray(inquiryBundle?.data.ollama?.priorityBuckets?.unknown)
+        ? inquiryBundle.data.ollama.priorityBuckets.unknown.map((item) => item.trim()).filter(Boolean)
+        : [],
+    },
+    columnHeaders:
+      Array.isArray(inquiryBundle?.data.columnHeaders) && inquiryBundle.data.columnHeaders.length > 0
+        ? inquiryBundle.data.columnHeaders
+        : ["主题", "买家", "状态", "负责人", "阶段"],
+    items,
+    sourcePaths: buildArtifactPathList([
+      inquiryBundle?.path,
+      inquiryBundle?.data.screenshotPath ?? null,
+      inquiryBundle?.data.snapshotPath ?? null,
+      alibabaLatestReport?.path,
+      inquiryCapability?.reportJsonPath,
+      inquiryCapability?.manifestPath,
+    ]),
+  };
+}
+
 export function getBackofficePanelSummary(config: BrainConfig): BackofficePanelSummary {
   const latestReports = buildLatestReports(config.app.reportsDir);
   const p1UpgradeStatus = buildP1UpgradeStatusSummary(config.app.reportsDir);
@@ -2131,6 +2513,7 @@ export function getBackofficePanelSummary(config: BrainConfig): BackofficePanelS
     p1UpgradeStatus,
     capabilityOverview,
     productCenter: buildCustomerProductCenterSummary(config.app.reportsDir, latestReports, capabilityOverview),
+    inquiryCenter: buildCustomerInquiryCenterSummary(config.app.reportsDir, latestReports, capabilityOverview),
     writeSample,
     recentRuns,
     changesSincePrevious: buildChangesSincePreviousSummary(config.app.reportsDir),
