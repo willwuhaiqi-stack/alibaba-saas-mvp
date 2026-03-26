@@ -13,6 +13,8 @@ async function main() {
   const report = await runAlibabaExcelBulkUploadFileCheck(config, {
     profileId,
     accountId,
+    submitUpload: process.env.ALIBABA_SUBMIT_UPLOAD === "1",
+    useOfficialTemplate: process.env.ALIBABA_USE_OFFICIAL_TEMPLATE === "1",
   });
   const paths = await writeAlibabaExcelBulkUploadFileCheckReport(config.app.reportsDir, report);
 
